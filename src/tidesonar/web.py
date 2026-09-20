@@ -66,33 +66,41 @@ app.include_router(rankings_router)
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
     """Home page."""
-    return templates.TemplateResponse("index.html", {"request": request})
+    return templates.TemplateResponse(
+        request=request, name="index.html"
+    )
 
 
 @app.get("/apps", response_class=HTMLResponse)
 async def apps_page(request: Request):
     """Apps list page."""
-    return templates.TemplateResponse("apps/list.html", {"request": request})
+    return templates.TemplateResponse(
+        request=request, name="apps/list.html"
+    )
 
 
 @app.get("/apps/{app_id}", response_class=HTMLResponse)
 async def app_detail_page(request: Request, app_id: int):
     """App detail page."""
     return templates.TemplateResponse(
-        "apps/detail.html", {"request": request, "app_id": app_id}
+        request=request, name="apps/detail.html", context={"app_id": app_id}
     )
 
 
 @app.get("/probe", response_class=HTMLResponse)
 async def probe_page(request: Request):
     """Probe page."""
-    return templates.TemplateResponse("probe.html", {"request": request})
+    return templates.TemplateResponse(
+        request=request, name="probe.html"
+    )
 
 
 @app.get("/verify", response_class=HTMLResponse)
 async def verify_page(request: Request):
     """Verify page."""
-    return templates.TemplateResponse("verify.html", {"request": request})
+    return templates.TemplateResponse(
+        request=request, name="verify.html"
+    )
 
 
 if __name__ == "__main__":
