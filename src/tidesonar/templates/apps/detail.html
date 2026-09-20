@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+
+{% block title %}应用详情 - TideSonar{% endblock %}
+
+{% block content %}
+<div x-data="appDetail({{ app_id }})" x-init="loadAppData()" class="max-w-7xl mx-auto">
+    <!-- Loading State -->
+    <div x-show="loading" class="text-center py-12">
+        <i class="fas fa-spinner fa-spin text-4xl text-blue-600"></i>
+        <p class="text-gray-600 mt-4">加载中...</p>
+    </div>
+
+    <div x-show="!loading" x-cloak>
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <a href="/apps" class="text-blue-600 hover:text-blue-700 mb-2 inline-block">
+                    <i class="fas fa-arrow-left"></i> 返回应用列表
+                </a>
+                <h1 class="text-3xl font-bold text-gray-900" x-text="app.name"></h1>
+                <p class="text-gray-600" x-text="app.developer"></p>
+            </div>
+            <button @click="showAddKeywordModal = true" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow">
+                <i class="fas fa-plus"></i> 添加关键词
+            </button>
+        </div>
+
+        <!-- App Info Card -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <div class="grid md:grid-cols-3 gap-4">
+                <div>
+                    <span class="text-gray-600">App ID:</span>
+                    <span class="font-semibold ml-2" x-text="app.app_id"></span>
+                </div>
+                <div>
+                    <span class="text-gray-600">国家:</span>
+                    <span class="font-semibold ml-2" x-text="app.country?.toUpperCase()"></span>
+                </div>
+                <div>
+                    <span class="text-gray-600">追踪关键词:</span>
+                    <span class="font-semibold ml-2" x-text="keywords.length"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Keywords Table -->
+        <div class="bg-white rounded-lg shadow-md overflow-hidden mb-6">
+            <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                <h2 class="text-xl font-semibold">关键词排名</h2>
+                <button @click="updateAllRankings()" :disabled="updating" class="bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white px-4 py-2 rounded-lg text-sm">
+                    <i class="fas" :class="updating ? 'fa-spinner fa-spin' : 'fa-sync'"></i>
+                    <span x-text="updating ? '更新中...' : '全部更新'"></span>
+                </button>
+            </div>
+
+            <div x-show="keywords.length === 0" class="p-12 text-center text-gray-500">
+                <i class="fas fa-key text-4xl mb-4"></i>
+                <p>还没有添加关键词</p>
+                <button @click="showAddKeywordModal = true" class="text-blue-600 hover:text-blue-700 mt-2">
+                    点击添加
+                </button>
+            </div>
+
+            <table x-show="keywords.length > 0" class="w-full">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">关键词</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">国家</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">当前排名</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">状态</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    <template x-for="keyword in keywords" :key="keyword.id">
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm font-medium text-gray-900" x-text="keyword.term"></div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="text-sm text-gray-600" x-text="keyword.country.toUpperCase()"></span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="text-sm" :class="keyword.current_rank ? 'text-green-600 font-semibold' : 'text-gray-400'" x-text="keyword.current_rank || '未排名'"></span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full" :class="keyword.is_active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'" x-text="keyword.is_active ? '活跃' : '暂停'"></span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                <button @click="viewTrend(keyword.id)" class="text-blue-600 hover:text-blue-700 mr-3">
+                                    <i class="fas fa-chart-line"></i>
+                                </button>
+                                <button @click="toggleKeyword(keyword.id)" class="text-gray-600 hover:text-gray-700 mr-3">
+                                    <i class="fas" :class="keyword.is_active ? 'fa-pause' : 'fa-play'"></i>
+                                </button>
+                                <button @click="deleteKeyword(keyword.id)" class="text-red-600 hover:text-red-700">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Trend Chart -->
+        <div x-show="showChart" x-cloak class="bg-white rounded-lg shadow-md p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-semibold">排名趋势</h3>
+                <button @click="showChart = false" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <canvas id="trendChart" class="w-full" style="max-height: 400px;"></canvas>
+        </div>
+    </div>
+
+    <!-- Add Keyword Modal -->
+    <div x-show="showAddKeywordModal" x-cloak class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" @click.self="showAddKeywordModal = false">
+        <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-md mx-4">
+            <h2 class="text-2xl font-bold mb-4">添加关键词</h2>
+            <form @submit.prevent="addKeyword()" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">关键词 *</label>
+                    <input type="text" x-model="newKeyword.term" required placeholder="例如: habit tracker" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">国家</label>
+                    <select x-model="newKeyword.country" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="us">美国 (US)</option>
+                        <option value="cn">中国 (CN)</option>
+                        <option value="gb">英国 (GB)</option>
+                        <option value="jp">日本 (JP)</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-3 mt-6">
+                    <button type="button" @click="showAddKeywordModal = false" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">取消</button>
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg">添加</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function appDetail(appId) {
+    return {
+        appId: appId,
+        app: {},
+        keywords: [],
+        loading: true,
+        updating: false,
+        showAddKeywordModal: false,
+        showChart: false,
+        chart: null,
+        newKeyword: {
+            term: '',
+            country: 'us'
+        },
+
+        async loadAppData() {
+            try {
+                const [appRes, keywordsRes] = await Promise.all([
+                    fetch(`/api/apps/${this.appId}`),
+                    fetch(`/api/apps/${this.appId}/keywords`)
+                ]);
+                this.app = await appRes.json();
+                this.keywords = await keywordsRes.json();
+            } catch (error) {
+                alert('加载失败');
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        async addKeyword() {
+            try {
+                const response = await fetch(`/api/apps/${this.appId}/keywords`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(this.newKeyword)
+                });
+
+                if (response.ok) {
+                    this.showAddKeywordModal = false;
+                    this.newKeyword = { term: '', country: 'us' };
+                    await this.loadAppData();
+                } else {
+                    const error = await response.json();
+                    alert(error.detail || '添加失败');
+                }
+            } catch (error) {
+                alert('添加失败');
+            }
+        },
+
+        async deleteKeyword(keywordId) {
+            if (!confirm('确定要删除这个关键词吗？')) return;
+
+            try {
+                await fetch(`/api/keywords/${keywordId}`, { method: 'DELETE' });
+                await this.loadAppData();
+            } catch (error) {
+                alert('删除失败');
+            }
+        },
+
+        async toggleKeyword(keywordId) {
+            try {
+                await fetch(`/api/keywords/${keywordId}/toggle`, { method: 'PATCH' });
+                await this.loadAppData();
+            } catch (error) {
+                alert('操作失败');
+            }
+        },
+
+        async updateAllRankings() {
+            this.updating = true;
+            try {
+                for (const keyword of this.keywords) {
+                    await fetch(`/api/rankings/keywords/${keyword.id}/track`, { method: 'POST' });
+                }
+                await this.loadAppData();
+            } catch (error) {
+                alert('更新失败');
+            } finally {
+                this.updating = false;
+            }
+        },
+
+        async viewTrend(keywordId) {
+            try {
+                const response = await fetch(`/api/rankings/keywords/${keywordId}/trend?days=30`);
+                const data = await response.json();
+
+                this.showChart = true;
+                this.$nextTick(() => {
+                    this.renderChart(data);
+                });
+            } catch (error) {
+                alert('加载趋势失败');
+            }
+        },
+
+        renderChart(data) {
+            const ctx = document.getElementById('trendChart');
+            if (this.chart) {
+                this.chart.destroy();
+            }
+
+            this.chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.data.map(d => d.date),
+                    datasets: [{
+                        label: data.term,
+                        data: data.data.map(d => d.rank),
+                        borderColor: 'rgb(59, 130, 246)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            reverse: true,
+                            beginAtZero: false,
+                            title: { display: true, text: '排名' }
+                        },
+                        x: {
+                            title: { display: true, text: '日期' }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: true, position: 'top' }
+                    }
+                }
+            });
+        }
+    }
+}
+</script>
+{% endblock %}

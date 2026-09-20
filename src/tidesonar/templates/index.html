@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <!-- Hero Section -->
+    <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg shadow-lg p-8 text-white mb-8">
+        <h1 class="text-4xl font-bold mb-4">
+            <i class="fas fa-wave-square"></i> TideSonar 声呐
+        </h1>
+        <p class="text-xl mb-2">App Store 需求信号与竞品分析工具</p>
+        <p class="text-blue-100">探测市场需求 · 追踪关键词排名 · 分析竞品痛点</p>
+    </div>
+
+    <!-- Features Grid -->
+    <div class="grid md:grid-cols-3 gap-6 mb-8">
+        <!-- Feature 1: Apps Tracking -->
+        <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition">
+            <div class="text-blue-600 text-3xl mb-4">
+                <i class="fas fa-mobile-alt"></i>
+            </div>
+            <h3 class="text-xl font-semibold mb-2">应用追踪</h3>
+            <p class="text-gray-600 mb-4">管理多个应用，追踪关键词排名变化，可视化趋势分析</p>
+            <a href="/apps" class="text-blue-600 hover:text-blue-700 font-medium">
+                前往管理 <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <!-- Feature 2: Probe -->
+        <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition">
+            <div class="text-green-600 text-3xl mb-4">
+                <i class="fas fa-search"></i>
+            </div>
+            <h3 class="text-xl font-semibold mb-2">需求探测</h3>
+            <p class="text-gray-600 mb-4">探测搜索建议，挖掘长尾关键词，发现市场机会</p>
+            <a href="/probe" class="text-green-600 hover:text-green-700 font-medium">
+                开始探测 <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <!-- Feature 3: Verify -->
+        <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition">
+            <div class="text-purple-600 text-3xl mb-4">
+                <i class="fas fa-users"></i>
+            </div>
+            <h3 class="text-xl font-semibold mb-2">竞品验证</h3>
+            <p class="text-gray-600 mb-4">搜索竞品应用，分析用户评价，识别痛点机会</p>
+            <a href="/verify" class="text-purple-600 hover:text-purple-700 font-medium">
+                开始验证 <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="bg-white rounded-lg shadow-md p-6" x-data="statsData()">
+        <h2 class="text-2xl font-bold mb-6">系统概览</h2>
+        <div class="grid md:grid-cols-4 gap-6">
+            <div class="text-center">
+                <div class="text-3xl font-bold text-blue-600" x-text="apps"></div>
+                <div class="text-gray-600 mt-2">追踪应用</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl font-bold text-green-600" x-text="keywords"></div>
+                <div class="text-gray-600 mt-2">活跃关键词</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl font-bold text-purple-600" x-text="rankings"></div>
+                <div class="text-gray-600 mt-2">排名记录</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl font-bold text-orange-600">每天 3:00</div>
+                <div class="text-gray-600 mt-2">自动更新</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Start Guide -->
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 mt-8">
+        <h3 class="text-lg font-semibold mb-4 text-blue-900">
+            <i class="fas fa-lightbulb"></i> 快速开始
+        </h3>
+        <ol class="list-decimal list-inside space-y-2 text-gray-700">
+            <li>在"应用追踪"中添加你要监控的应用</li>
+            <li>为应用添加关键词，系统将自动追踪排名变化</li>
+            <li>使用"需求探测"挖掘潜在市场机会</li>
+            <li>通过"竞品验证"分析竞争对手和用户痛点</li>
+        </ol>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function statsData() {
+    return {
+        apps: 0,
+        keywords: 0,
+        rankings: 0,
+
+        async init() {
+            try {
+                const response = await fetch('/api/apps');
+                const apps = await response.json();
+                this.apps = apps.length;
+                this.keywords = apps.reduce((sum, app) => sum + app.keyword_count, 0);
+                // Estimate rankings (keywords * average days tracked)
+                this.rankings = this.keywords * 7; // Rough estimate
+            } catch (error) {
+                console.error('Failed to load stats:', error);
+            }
+        }
+    }
+}
+</script>
+{% endblock %}

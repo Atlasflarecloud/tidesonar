@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}应用列表 - TideSonar{% endblock %}
+
+{% block content %}
+<div x-data="appsManager()" x-init="loadApps()" class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold text-gray-900">
+            <i class="fas fa-mobile-alt"></i> 应用追踪
+        </h1>
+        <button @click="showAddModal = true" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow">
+            <i class="fas fa-plus"></i> 添加应用
+        </button>
+    </div>
+
+    <!-- Loading State -->
+    <div x-show="loading" class="text-center py-12">
+        <i class="fas fa-spinner fa-spin text-4xl text-blue-600"></i>
+        <p class="text-gray-600 mt-4">加载中...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div x-show="!loading && apps.length === 0" class="bg-white rounded-lg shadow-md p-12 text-center">
+        <i class="fas fa-inbox text-6xl text-gray-300 mb-4"></i>
+        <h3 class="text-xl font-semibold text-gray-700 mb-2">还没有追踪的应用</h3>
+        <p class="text-gray-500 mb-6">点击"添加应用"开始追踪关键词排名</p>
+        <button @click="showAddModal = true" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg">
+            <i class="fas fa-plus"></i> 添加第一个应用
+        </button>
+    </div>
+
+    <!-- Apps Grid -->
+    <div x-show="!loading && apps.length > 0" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <template x-for="app in apps" :key="app.id">
+            <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="flex-1">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-1" x-text="app.name"></h3>
+                        <p class="text-sm text-gray-600" x-text="app.developer"></p>
+                    </div>
+                    <button @click="deleteApp(app.id)" class="text-red-500 hover:text-red-700">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-2 text-sm text-gray-600 mb-4">
+                    <div><span class="font-medium">App ID:</span> <span x-text="app.app_id"></span></div>
+                    <div><span class="font-medium">国家:</span> <span x-text="app.country.toUpperCase()"></span></div>
+                    <div><span class="font-medium">关键词:</span> <span x-text="app.keyword_count"></span> 个</div>
+                </div>
+
+                <a :href="`/apps/${app.id}`" class="block text-center bg-blue-50 hover:bg-blue-100 text-blue-600 px-4 py-2 rounded transition">
+                    查看详情 <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </template>
+    </div>
+
+    <!-- Add App Modal -->
+    <div x-show="showAddModal" x-cloak class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" @click.self="showAddModal = false">
+        <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-2xl mx-4">
+            <h2 class="text-2xl font-bold mb-4">添加应用</h2>
+
+            <!-- Search Tab -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">搜索应用</label>
+                <div class="flex gap-2">
+                    <input type="text" x-model="searchTerm" @keyup.enter="searchApps()" placeholder="输入应用名称..." class="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <button @click="searchApps()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg">
+                        <i class="fas fa-search"></i> 搜索
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search Results -->
+            <div x-show="searchResults.length > 0" class="mb-4 max-h-64 overflow-y-auto border border-gray-200 rounded-lg">
+                <template x-for="result in searchResults" :key="result.app_id">
+                    <div class="p-3 hover:bg-gray-50 border-b border-gray-100 last:border-b-0 cursor-pointer" @click="selectApp(result)">
+                        <div class="font-medium" x-text="result.name"></div>
+                        <div class="text-sm text-gray-600" x-text="result.developer"></div>
+                        <div class="text-xs text-gray-500">
+                            ID: <span x-text="result.app_id"></span> |
+                            <span x-text="result.rating ? `${result.rating.toFixed(1)}⭐ (${result.rating_count})` : '无评分'"></span>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Manual Entry Form -->
+            <form @submit.prevent="addApp()" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">App ID *</label>
+                    <input type="number" x-model="newApp.app_id" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">应用名称 *</label>
+                    <input type="text" x-model="newApp.name" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">开发者</label>
+                    <input type="text" x-model="newApp.developer" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">国家</label>
+                    <select x-model="newApp.country" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="us">美国 (US)</option>
+                        <option value="cn">中国 (CN)</option>
+                        <option value="gb">英国 (GB)</option>
+                        <option value="jp">日本 (JP)</option>
+                    </select>
+                </div>
+
+                <div class="flex justify-end gap-3 mt-6">
+                    <button type="button" @click="showAddModal = false" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                        取消
+                    </button>
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg">
+                        添加
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function appsManager() {
+    return {
+        apps: [],
+        loading: true,
+        showAddModal: false,
+        searchTerm: '',
+        searchResults: [],
+        newApp: {
+            app_id: '',
+            name: '',
+            developer: '',
+            country: 'us'
+        },
+
+        async loadApps() {
+            try {
+                const response = await fetch('/api/apps');
+                this.apps = await response.json();
+            } catch (error) {
+                alert('加载应用列表失败');
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        async searchApps() {
+            if (!this.searchTerm.trim()) return;
+
+            try {
+                const response = await fetch(`/api/apps/search/${encodeURIComponent(this.searchTerm)}?country=${this.newApp.country}`);
+                this.searchResults = await response.json();
+            } catch (error) {
+                alert('搜索失败');
+            }
+        },
+
+        selectApp(app) {
+            this.newApp.app_id = app.app_id;
+            this.newApp.name = app.name;
+            this.newApp.developer = app.developer;
+            this.searchResults = [];
+        },
+
+        async addApp() {
+            try {
+                const response = await fetch('/api/apps', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(this.newApp)
+                });
+
+                if (response.ok) {
+                    this.showAddModal = false;
+                    this.newApp = { app_id: '', name: '', developer: '', country: 'us' };
+                    this.searchResults = [];
+                    await this.loadApps();
+                } else {
+                    const error = await response.json();
+                    alert(error.detail || '添加失败');
+                }
+            } catch (error) {
+                alert('添加失败');
+            }
+        },
+
+        async deleteApp(id) {
+            if (!confirm('确定要删除这个应用吗？所有关键词和排名数据也会被删除。')) return;
+
+            try {
+                const response = await fetch(`/api/apps/${id}`, { method: 'DELETE' });
+                if (response.ok) {
+                    await this.loadApps();
+                } else {
+                    alert('删除失败');
+                }
+            } catch (error) {
+                alert('删除失败');
+            }
+        }
+    }
+}
+</script>
+{% endblock %}
