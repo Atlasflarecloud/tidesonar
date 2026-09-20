@@ -14,7 +14,7 @@ from tidesonar.core.search import App, search_apps
 from tidesonar.output.reporter import report_probe, report_verify
 
 
-app = typer.Typer(help="App Store demand signals and competitor feedback.", no_args_is_help=True)
+app = typer.Typer(help="App Store 需求信号与竞品反馈 / App Store signals.", no_args_is_help=True)
 console = Console(stderr=True)
 REPORTS_DIR = Path("reports")
 CACHE_DIR = Path(".cache/tidesonar")
@@ -25,7 +25,7 @@ def probe(seed: str, country: str = typer.Option("us", help="Storefront: us, cn,
           az: bool = typer.Option(False, "--az", help="Expand seed with A-Z suffixes."),
           limit: int = typer.Option(20, min=1, help="Maximum suggestions to show."),
           depth: int = typer.Option(0, min=0, max=2, help="A-Z expansion levels (0-2).")) -> None:
-    """Explore search hints for a seed and its A-Z prefixes."""
+    """探测长尾联想词 / Explore search suggestions."""
     if not seed.strip():
         raise typer.BadParameter("Seed cannot be empty", param_hint="seed")
     country = country.lower()
@@ -44,7 +44,7 @@ def probe(seed: str, country: str = typer.Option("us", help="Storefront: us, cn,
         console.print(f"[red]Probe failed: {exc}[/red]")
         raise typer.Exit(1) from exc
     path = report_probe(seed, country, effective_depth, hints[:limit], errors, REPORTS_DIR)
-    console.print(f"Report: {path}")
+    console.print(f"报告 / Report: {path}")
     if errors and not hints:
         raise typer.Exit(1)
 
@@ -54,7 +54,7 @@ def verify(term: str, country: str = typer.Option("us", help="Two-letter App Sto
            reviews: bool = typer.Option(False, "--reviews/--no-reviews", help="Scan recent 2-3 star reviews."),
            limit: int = typer.Option(15, min=1, max=200, help="Maximum competitors."),
            pages: int = typer.Option(1, min=1, max=2, help="Recent review pages per app.")) -> None:
-    """Find competing apps and optionally scan constructive feedback."""
+    """扫描竞品与中差评 / Find competitors and reviews."""
     if not term.strip():
         raise typer.BadParameter("Search term cannot be empty", param_hint="term")
     country = country.lower()
@@ -80,7 +80,7 @@ def verify(term: str, country: str = typer.Option("us", help="Two-letter App Sto
         console.print(f"[red]Search failed: {exc}[/red]")
         raise typer.Exit(1) from exc
     path = report_verify(term, country, apps, found, errors, REPORTS_DIR)
-    console.print(f"Report: {path}")
+    console.print(f"报告 / Report: {path}")
     if errors:
         raise typer.Exit(1)
 
