@@ -110,8 +110,9 @@
                                 <a :href="app.url" target="_blank" class="text-purple-600 hover:text-purple-700 mr-2">
                                     <i class="fas fa-external-link-alt"></i>
                                 </a>
-                                <button @click="addToTracking(app)" class="text-blue-600 hover:text-blue-700">
-                                    <i class="fas fa-plus-circle"></i>
+                                <a :href="`/probe?seed=${encodeURIComponent(app.name)}&country=${params.country}`" class="competitor-expand" title="从竞品名称探索相关搜索词">扩展名称词</a>
+                                <button @click="addToTracking(app)" class="competitor-add" title="加入我的应用追踪">
+                                    <i class="fas fa-plus-circle"></i><span>追踪</span>
                                 </button>
                             </td>
                         </tr>

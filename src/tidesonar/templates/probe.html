@@ -69,7 +69,15 @@
     <div x-show="!loading && results.hints.length > 0" x-cloak class="bg-white rounded-lg shadow-md overflow-hidden">
         <div class="p-6 border-b border-gray-200">
             <h2 class="text-xl font-semibold">探测结果</h2>
-            <p class="text-sm text-gray-600 mt-1">找到 <span x-text="results.hints.length"></span> 个联想词</p>
+            <div class="probe-results-head">
+                <p class="text-sm text-gray-600 mt-1">找到 <span x-text="results.hints.length"></span> 个联想词 · 按重复出现次数与最佳建议位排序</p>
+                <div class="probe-save-target" x-show="apps.length > 0">
+                    <label for="target-app">追踪到</label>
+                    <select id="target-app" x-model="targetAppId"><option value="">选择我的 App</option><template x-for="app in apps" :key="app.id"><option :value="app.id" x-text="app.name"></option></template></select>
+                </div>
+                <a x-show="apps.length === 0" href="/apps" class="text-action">添加 App 后追踪 <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+            <div class="callout warning signal-note"><i class="fa-solid fa-circle-info"></i> 联想频次仅作相对需求线索，不代表 App Store 实际搜索量。</div>
         </div>
 
         <div class="overflow-x-auto">
@@ -95,9 +103,8 @@
                                 <span class="text-sm text-gray-900" x-text="hint.best_rank"></span>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm">
-                                <a :href="`/verify?term=${encodeURIComponent(hint.term)}&country=${params.country}`" class="text-blue-600 hover:text-blue-700">
-                                    验证竞品 <i class="fas fa-arrow-right"></i>
-                                </a>
+                                <button type="button" x-show="targetAppId" @click="trackSuggestion(hint.term)" class="suggestion-track">加入追踪</button>
+                                <a :href="`/verify?term=${encodeURIComponent(hint.term)}&country=${params.country}`" class="text-blue-600 hover:text-blue-700 ml-2">验证竞品 <i class="fas fa-arrow-right"></i></a>
                             </td>
                         </tr>
                     </template>
@@ -131,9 +138,28 @@ function probeManager() {
             limit: 20
         },
         loading: false,
+        apps: [],
+        targetAppId: '',
         results: {
             hints: [],
             errors: []
+        },
+
+        async init() {
+            try { const response = await fetch('/api/apps'); if (response.ok) this.apps = await response.json(); }
+            catch (error) { console.error('Could not load tracked apps', error); }
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('seed')) { this.params.seed = urlParams.get('seed'); this.params.country = urlParams.get('country') || 'us'; }
+        },
+
+        async trackSuggestion(term) {
+            if (!this.targetAppId) return;
+            try {
+                const response = await fetch(`/api/apps/${this.targetAppId}/keywords`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ term, country: this.params.country }) });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.detail || '保存失败');
+                alert(`已将“${term}”加入追踪`);
+            } catch (error) { alert(error.message); }
         },
 
         async runProbe() {
@@ -159,14 +185,7 @@ function probeManager() {
             }
         },
 
-        init() {
-            // Check URL params
-            const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.has('seed')) {
-                this.params.seed = urlParams.get('seed');
-                this.params.country = urlParams.get('country') || 'us';
-            }
-        }
+
     }
 }
 </script>

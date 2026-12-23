@@ -3,53 +3,39 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}TideSonar - App Store 分析工具{% endblock %}</title>
+    <meta name="theme-color" content="#fbfaf9">
+    <title>{% block title %}TideSonar · App Store 增长工作台{% endblock %}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        [x-cloak] { display: none !important; }
-    </style>
+    <link rel="stylesheet" href="/static/css/app.css">
+    <style>[x-cloak]{display:none!important}</style>
 </head>
-<body class="bg-gray-50 min-h-screen">
-    <!-- Navigation -->
-    <nav class="bg-white shadow-sm border-b border-gray-200">
-        <div class="container mx-auto px-4">
-            <div class="flex items-center justify-between h-16">
-                <div class="flex items-center space-x-8">
-                    <a href="/" class="text-2xl font-bold text-blue-600">
-                        <i class="fas fa-wave-square"></i> TideSonar
-                    </a>
-                    <div class="hidden md:flex space-x-4">
-                        <a href="/apps" class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium">
-                            <i class="fas fa-mobile-alt"></i> 应用追踪
-                        </a>
-                        <a href="/probe" class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium">
-                            <i class="fas fa-search"></i> 需求探测
-                        </a>
-                        <a href="/verify" class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium">
-                            <i class="fas fa-users"></i> 竞品验证
-                        </a>
-                    </div>
-                </div>
+<body>
+    <nav class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="/" aria-label="TideSonar 工作台">
+                <span class="brand-mark"><i class="fa-solid fa-wave-square"></i></span>
+                <span>TideSonar</span>
+            </a>
+            <div class="nav-links">
+                <a class="nav-link {{ 'active' if request.url.path == '/' else '' }}" href="/">总览</a>
+                <a class="nav-link {{ 'active' if request.url.path.startswith('/apps') else '' }}" href="/apps">应用追踪</a>
+                <a class="nav-link {{ 'active' if request.url.path == '/probe' else '' }}" href="/probe">关键词研究</a>
+                <a class="nav-link {{ 'active' if request.url.path == '/verify' else '' }}" href="/verify">竞品与评价</a>
             </div>
+            <a class="nav-cta" href="/apps"><i class="fa-solid fa-plus"></i><span>添加应用</span></a>
+            <button class="mobile-menu" type="button" aria-label="打开导航" onclick="document.body.classList.toggle('menu-open')"><i class="fa-solid fa-bars"></i></button>
         </div>
     </nav>
-
-    <!-- Main Content -->
-    <main class="container mx-auto px-4 py-8">
+    <main class="page-main">
         {% block content %}{% endblock %}
     </main>
-
-    <!-- Footer -->
-    <footer class="bg-white border-t border-gray-200 mt-12">
-        <div class="container mx-auto px-4 py-6 text-center text-gray-600 text-sm">
-            <p>TideSonar v0.2.0 - App Store 需求信号与竞品分析工具</p>
-            <p class="mt-2">数据来自 Apple 公开 API，仅供参考</p>
-        </div>
+    <footer class="site-footer">
+        <span><strong>TideSonar</strong> · App Store 市场研究</span>
+        <span>排名来自公开搜索结果，建议词信号不等同于搜索量。</span>
     </footer>
-
     {% block scripts %}{% endblock %}
 </body>
 </html>

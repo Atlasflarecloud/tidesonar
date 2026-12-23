@@ -1,114 +1,57 @@
 {% extends "base.html" %}
-
+{% block title %}TideSonar · App Store 增长工作台{% endblock %}
 {% block content %}
-<div class="max-w-6xl mx-auto">
-    <!-- Hero Section -->
-    <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg shadow-lg p-8 text-white mb-8">
-        <h1 class="text-4xl font-bold mb-4">
-            <i class="fas fa-wave-square"></i> TideSonar 声呐
-        </h1>
-        <p class="text-xl mb-2">App Store 需求信号与竞品分析工具</p>
-        <p class="text-blue-100">探测市场需求 · 追踪关键词排名 · 分析竞品痛点</p>
-    </div>
-
-    <!-- Features Grid -->
-    <div class="grid md:grid-cols-3 gap-6 mb-8">
-        <!-- Feature 1: Apps Tracking -->
-        <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition">
-            <div class="text-blue-600 text-3xl mb-4">
-                <i class="fas fa-mobile-alt"></i>
-            </div>
-            <h3 class="text-xl font-semibold mb-2">应用追踪</h3>
-            <p class="text-gray-600 mb-4">管理多个应用，追踪关键词排名变化，可视化趋势分析</p>
-            <a href="/apps" class="text-blue-600 hover:text-blue-700 font-medium">
-                前往管理 <i class="fas fa-arrow-right"></i>
-            </a>
+<div class="dashboard" x-data="astroDashboard()" x-init="load()">
+    <section class="astro-hero">
+        <div class="hero-copy">
+            <div class="eyebrow">APP STORE INTELLIGENCE</div>
+            <h1>让你的应用<br><span>被更多人发现</span></h1>
+            <p>把搜索建议、关键词排名和竞品评价放进一个清晰的研究工作流。</p>
+            <form class="hero-search" @submit.prevent="searchStore()">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input x-model="searchTerm" aria-label="App Store 搜索" placeholder="搜索一个应用或市场词，例如 habit tracker">
+                <button class="btn-primary" type="submit">开始研究 <i class="fa-solid fa-arrow-right"></i></button>
+            </form>
+            <div class="hero-footnote"><span class="pill-dot"></span> App Store 公开数据 · 本地保存 · 无需注册</div>
         </div>
-
-        <!-- Feature 2: Probe -->
-        <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition">
-            <div class="text-green-600 text-3xl mb-4">
-                <i class="fas fa-search"></i>
-            </div>
-            <h3 class="text-xl font-semibold mb-2">需求探测</h3>
-            <p class="text-gray-600 mb-4">探测搜索建议，挖掘长尾关键词，发现市场机会</p>
-            <a href="/probe" class="text-green-600 hover:text-green-700 font-medium">
-                开始探测 <i class="fas fa-arrow-right"></i>
-            </a>
+        <div class="hero-art" aria-hidden="true">
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+            <div class="signal-card signal-main"><span class="signal-kicker">KEYWORD POSITION</span><strong>Search visibility</strong><div class="signal-chart"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="signal-foot"><span>Tracked keywords</span><b><i class="fa-solid fa-arrow-trend-up"></i></b></div></div>
+            <div class="signal-card signal-float"><span class="signal-dot"></span><span>Research signal</span><b>Ready</b></div>
+            <div class="hero-spark spark-a">✳</div><div class="hero-spark spark-b">✦</div>
         </div>
+    </section>
 
-        <!-- Feature 3: Verify -->
-        <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition">
-            <div class="text-purple-600 text-3xl mb-4">
-                <i class="fas fa-users"></i>
-            </div>
-            <h3 class="text-xl font-semibold mb-2">竞品验证</h3>
-            <p class="text-gray-600 mb-4">搜索竞品应用，分析用户评价，识别痛点机会</p>
-            <a href="/verify" class="text-purple-600 hover:text-purple-700 font-medium">
-                开始验证 <i class="fas fa-arrow-right"></i>
-            </a>
-        </div>
-    </div>
+    <div class="dash-heading"><div><div class="eyebrow">YOUR WORKSPACE</div><h2>研究概览</h2><p>查看跟踪项目与关键词表现</p></div><a class="text-action" href="/apps">管理应用 <i class="fa-solid fa-arrow-right"></i></a></div>
+    <section class="stat-grid">
+        <article class="stat-card"><div class="stat-label">TRACKED APPS <span class="stat-icon violet"><i class="fa-regular fa-square"></i></span></div><div class="metric-value" x-text="stats.apps">—</div><div class="stat-note">已加入研究的应用</div></article>
+        <article class="stat-card"><div class="stat-label">ACTIVE KEYWORDS <span class="stat-icon green"><i class="fa-solid fa-hashtag"></i></span></div><div class="metric-value" x-text="stats.active_keywords">—</div><div class="stat-note">正在跟踪的关键词</div></article>
+        <article class="stat-card"><div class="stat-label">RANK CHECKS <span class="stat-icon blue"><i class="fa-solid fa-chart-line"></i></span></div><div class="metric-value" x-text="stats.rank_checks">—</div><div class="stat-note">已保存的排名快照</div></article>
+        <article class="stat-card"><div class="stat-label">AVERAGE RANK <span class="stat-icon amber"><i class="fa-solid fa-arrow-up-1-9"></i></span></div><div class="metric-value" x-text="stats.average_rank ?? '—'"></div><div class="stat-note">已找到排名的记录均值</div></article>
+    </section>
 
-    <!-- Stats Section -->
-    <div class="bg-white rounded-lg shadow-md p-6" x-data="statsData()">
-        <h2 class="text-2xl font-bold mb-6">系统概览</h2>
-        <div class="grid md:grid-cols-4 gap-6">
-            <div class="text-center">
-                <div class="text-3xl font-bold text-blue-600" x-text="apps"></div>
-                <div class="text-gray-600 mt-2">追踪应用</div>
+    <section class="dashboard-grid">
+        <article class="panel tracked-panel">
+            <div class="panel-heading"><div><div class="section-title">我的应用</div><div class="panel-caption">应用与已追踪关键词</div></div><a href="/apps" class="icon-link" aria-label="查看全部应用"><i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+            <div x-show="loading" class="loading-line">正在读取本地数据…</div>
+            <div x-show="!loading && apps.length === 0" x-cloak class="mini-empty"><div class="empty-mark"><i class="fa-regular fa-square-plus"></i></div><strong>从一个应用开始</strong><span>搜索 App Store 或输入 App ID，添加到研究列表。</span><a href="/apps" class="btn-primary">添加第一个应用 <i class="fa-solid fa-arrow-right"></i></a></div>
+            <div x-show="!loading && apps.length > 0" x-cloak class="tracked-list">
+                <template x-for="app in apps.slice(0,5)" :key="app.id"><a class="tracked-row" :href="`/apps/${app.id}`"><span class="app-avatar" x-text="app.name?.slice(0,1) || 'A'"></span><span class="tracked-name"><strong x-text="app.name"></strong><small x-text="app.developer || app.country.toUpperCase()"></small></span><span class="tracked-keywords"><b x-text="app.keyword_count"></b><small>keywords</small></span><i class="fa-solid fa-chevron-right row-arrow"></i></a></template>
             </div>
-            <div class="text-center">
-                <div class="text-3xl font-bold text-green-600" x-text="keywords"></div>
-                <div class="text-gray-600 mt-2">活跃关键词</div>
-            </div>
-            <div class="text-center">
-                <div class="text-3xl font-bold text-purple-600" x-text="rankings"></div>
-                <div class="text-gray-600 mt-2">排名记录</div>
-            </div>
-            <div class="text-center">
-                <div class="text-3xl font-bold text-orange-600">每天 3:00</div>
-                <div class="text-gray-600 mt-2">自动更新</div>
-            </div>
-        </div>
-    </div>
+        </article>
+        <article class="panel research-panel">
+            <div class="panel-heading"><div><div class="section-title">从哪开始？</div><div class="panel-caption">三种互相衔接的研究路径</div></div><span class="status-pill"><i class="fa-solid fa-sparkles"></i>&nbsp; WORKFLOW</span></div>
+            <a class="workflow-row" href="/probe"><span class="workflow-icon lilac"><i class="fa-solid fa-magnifying-glass"></i></span><span><strong>发现关键词</strong><small>读取 App Store 搜索建议，观察词频信号</small></span><i class="fa-solid fa-arrow-right"></i></a>
+            <a class="workflow-row" href="/apps"><span class="workflow-icon mint"><i class="fa-solid fa-chart-line"></i></span><span><strong>追踪排名</strong><small>按国家保存关键词搜索排名历史</small></span><i class="fa-solid fa-arrow-right"></i></a>
+            <a class="workflow-row" href="/verify"><span class="workflow-icon peach"><i class="fa-regular fa-message"></i></span><span><strong>理解竞品</strong><small>查看评分、更新情况与低星评价</small></span><i class="fa-solid fa-arrow-right"></i></a>
+        </article>
+    </section>
 
-    <!-- Quick Start Guide -->
-    <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 mt-8">
-        <h3 class="text-lg font-semibold mb-4 text-blue-900">
-            <i class="fas fa-lightbulb"></i> 快速开始
-        </h3>
-        <ol class="list-decimal list-inside space-y-2 text-gray-700">
-            <li>在"应用追踪"中添加你要监控的应用</li>
-            <li>为应用添加关键词，系统将自动追踪排名变化</li>
-            <li>使用"需求探测"挖掘潜在市场机会</li>
-            <li>通过"竞品验证"分析竞争对手和用户痛点</li>
-        </ol>
-    </div>
+    <section class="feature-strip"><div><span class="eyebrow">DATA NOTE</span><strong>把信号和事实分开看</strong><p>搜索联想出现频次是需求线索，不代表实际搜索量。排名来自 Apple 公开搜索结果，未提供 Apple Ads 热度或难度估算。</p></div><a href="/probe">开始关键词研究 <i class="fa-solid fa-arrow-right"></i></a></section>
 </div>
 {% endblock %}
-
 {% block scripts %}
 <script>
-function statsData() {
-    return {
-        apps: 0,
-        keywords: 0,
-        rankings: 0,
-
-        async init() {
-            try {
-                const response = await fetch('/api/apps');
-                const apps = await response.json();
-                this.apps = apps.length;
-                this.keywords = apps.reduce((sum, app) => sum + app.keyword_count, 0);
-                // Estimate rankings (keywords * average days tracked)
-                this.rankings = this.keywords * 7; // Rough estimate
-            } catch (error) {
-                console.error('Failed to load stats:', error);
-            }
-        }
-    }
-}
+function astroDashboard(){return{loading:true,apps:[],searchTerm:'',stats:{apps:0,active_keywords:0,rank_checks:0,average_rank:null},async load(){try{const [summary,appResponse]=await Promise.all([fetch('/api/dashboard'),fetch('/api/apps')]);if(!summary.ok||!appResponse.ok)throw new Error('本地数据暂不可用');this.stats=await summary.json();this.apps=await appResponse.json()}catch(error){console.error(error)}finally{this.loading=false}},searchStore(){const term=this.searchTerm.trim();if(term)window.location.href='/verify?term='+encodeURIComponent(term)}}}
 </script>
 {% endblock %}
