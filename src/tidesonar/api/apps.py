@@ -1,32 +1,37 @@
 """API routes for app management."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..models import App, get_db
 from ..core.client import StoreClient
 from ..core.search import search_apps
+from ..core.storefronts import Country, Term
+from ..models import App, get_db
 
+Platform = Literal["ios", "ipados", "macos", "visionos"]
 router = APIRouter(prefix="/api/apps", tags=["apps"])
 
 
 class AppCreate(BaseModel):
-    app_id: int
-    name: str
+    app_id: int = Field(gt=0)
+    platform: Platform = "ios"
+    name: Term
     bundle_id: str | None = None
     developer: str | None = None
-    country: str = "us"
+    country: Country = "us"
 
 
 class AppUpdate(BaseModel):
+    folder: str | None = Field(None, max_length=100)
+    paused: bool | None = None
     name: str | None = None
     bundle_id: str | None = None
     developer: str | None = None
-    country: str | None = None
+    country: Country | None = None
 
 
 class AppResponse(BaseModel):
@@ -36,10 +41,12 @@ class AppResponse(BaseModel):
     bundle_id: str | None
     developer: str | None
     country: str
+    folder: str
+    paused: bool
     keyword_count: int = 0
+    platform: Platform
 
-    class Config:
-        from_attributes = True
+    model_config = {"from_attributes": True}
 
 
 @router.get("", response_model=list[AppResponse])
@@ -57,6 +64,9 @@ async def list_apps(db: Annotated[AsyncSession, Depends(get_db)]):
             AppResponse(
                 id=app.id,
                 app_id=app.app_id,
+                platform=app.platform,
+                folder=app.folder,
+                paused=app.paused,
                 name=app.name,
                 bundle_id=app.bundle_id,
                 developer=app.developer,
@@ -81,6 +91,7 @@ async def create_app(app_data: AppCreate, db: Annotated[AsyncSession, Depends(ge
 
     app = App(
         app_id=app_data.app_id,
+        platform=app_data.platform,
         name=app_data.name,
         bundle_id=app_data.bundle_id,
         developer=app_data.developer,
@@ -93,6 +104,9 @@ async def create_app(app_data: AppCreate, db: Annotated[AsyncSession, Depends(ge
     return AppResponse(
         id=app.id,
         app_id=app.app_id,
+        platform=app.platform,
+        folder=app.folder,
+        paused=app.paused,
         name=app.name,
         bundle_id=app.bundle_id,
         developer=app.developer,
@@ -116,6 +130,9 @@ async def get_app(app_id: int, db: Annotated[AsyncSession, Depends(get_db)]):
     return AppResponse(
         id=app.id,
         app_id=app.app_id,
+        platform=app.platform,
+        folder=app.folder,
+        paused=app.paused,
         name=app.name,
         bundle_id=app.bundle_id,
         developer=app.developer,
@@ -136,6 +153,10 @@ async def update_app(
     if not app:
         raise HTTPException(status_code=404, detail="App not found")
 
+    if app_data.folder is not None:
+        app.folder = app_data.folder.strip()
+    if app_data.paused is not None:
+        app.paused = app_data.paused
     if app_data.name is not None:
         app.name = app_data.name
     if app_data.bundle_id is not None:
@@ -151,6 +172,9 @@ async def update_app(
     return AppResponse(
         id=app.id,
         app_id=app.app_id,
+        platform=app.platform,
+        folder=app.folder,
+        paused=app.paused,
         name=app.name,
         bundle_id=app.bundle_id,
         developer=app.developer,
@@ -176,13 +200,15 @@ async def delete_app(app_id: int, db: Annotated[AsyncSession, Depends(get_db)]):
 
 
 @router.get("/search/{term}")
-async def search_app_store(term: str, country: str = "us"):
+async def search_app_store(
+    term: str, country: Country = "us", platform: Platform = "ios"
+):
     """Search App Store for apps by term."""
     from pathlib import Path
 
     cache_dir = Path(".cache/tidesonar")
     async with StoreClient(cache_dir) as client:
-        apps = await search_apps(client, term, country, limit=20)
+        apps = await search_apps(client, term, country, limit=20, platform=platform)
 
     return [
         {

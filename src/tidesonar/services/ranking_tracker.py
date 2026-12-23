@@ -2,11 +2,12 @@
 
 from pathlib import Path
 
+import httpx
 from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.client import StoreClient
-from ..core.search import search_apps
 from ..models.keyword import Keyword
 from ..models.ranking import Ranking
 
@@ -21,13 +22,14 @@ async def track_keyword_ranking(
 
     Returns the rank (1-based) if found in top 200, None otherwise.
     """
-    apps = await search_apps(client, keyword.term, keyword.country, limit=200)
+    from .market import observe
 
-    for rank, app in enumerate(apps, 1):
-        if app.app_id == keyword.app.app_id:
-            return rank
-
-    return None
+    result = await observe(
+        session, client, keyword.term, keyword.country, keyword.app.platform
+    )
+    return next(
+        (a["rank"] for a in result["apps"] if a["app_id"] == keyword.app.app_id), None
+    )
 
 
 async def save_ranking(
@@ -55,19 +57,26 @@ async def update_all_active_rankings(cache_dir: Path) -> dict[str, int]:
 
     async with async_session_maker() as session:
         # Get all active keywords with their apps
-        stmt = select(Keyword).where(Keyword.is_active == True).options(
-            # Eagerly load the app relationship
-            # selectinload would be used here in production
+        from sqlalchemy.orm import joinedload
+
+        from ..models import App
+
+        stmt = (
+            select(Keyword)
+            .join(App)
+            .where(Keyword.is_active.is_(True), App.app_id > 0, App.paused.is_(False))
+            .options(joinedload(Keyword.app))
         )
         result = await session.execute(stmt)
         keywords = result.scalars().all()
 
         stats["total"] = len(keywords)
 
-        async with StoreClient(cache_dir) as client:
+        async with StoreClient(cache_dir, delay=3.1, ttl=0) as client:
             for keyword in keywords:
                 try:
                     # Refresh to get app data
+                    await session.refresh(keyword)
                     await session.refresh(keyword, ["app"])
 
                     rank = await track_keyword_ranking(session, client, keyword)
@@ -78,9 +87,17 @@ async def update_all_active_rankings(cache_dir: Path) -> dict[str, int]:
                     else:
                         stats["success"] += 1
 
-                except Exception as e:
+                except (
+                    httpx.HTTPError,
+                    ValueError,
+                    KeyError,
+                    TypeError,
+                    OSError,
+                    SQLAlchemyError,
+                ) as e:
                     stats["failed"] += 1
-                    print(f"Failed to track keyword {keyword.term}: {e}")
+                    await session.rollback()
+                    print(f"Failed to update keyword: {e}")
 
     return stats
 

@@ -1,25 +1,35 @@
 """TideSonar Web Application - FastAPI + Jinja2."""
 
+import asyncio
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
 
+import httpx
 from fastapi import Depends, FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from . import bridge
 from .api import (
     apps_router,
     keywords_router,
     probe_router,
     rankings_router,
+    research_router,
     verify_router,
 )
+from .core.storefronts import STORES, store_name
 from .models import App, Keyword, Ranking, get_db, init_db
-from .services import scheduler
+from .models.database import async_session_maker
+from .models.market import Schedule
+from .services import market, scheduler
 
 
 @asynccontextmanager
@@ -30,13 +40,18 @@ async def lifespan(app: FastAPI):
     print("Database initialized")
 
     # Start scheduler
+    await configure()
     scheduler.start()
     print("Scheduler started")
 
-    yield
-
-    # Shutdown scheduler
-    scheduler.shutdown()
+    try:
+        async with bridge.mcp.session_manager.run():
+            yield
+    finally:
+        scheduler.shutdown()
+        for task in list(market.tasks):
+            task.cancel()
+        await asyncio.gather(*market.tasks, return_exceptions=True)
     print("Scheduler stopped")
 
 
@@ -44,7 +59,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="TideSonar Web",
     description="App Store 需求信号与竞品分析 / App Store Demand Signals & Competitor Analysis",
-    version="0.2.0",
+    version="0.3.0",
     lifespan=lifespan,
 )
 
@@ -63,6 +78,92 @@ app.include_router(keywords_router)
 app.include_router(probe_router)
 app.include_router(verify_router)
 app.include_router(rankings_router)
+app.include_router(research_router)
+app.router.routes.extend(bridge.http.routes)
+app.add_middleware(
+    TrustedHostMiddleware,
+    allowed_hosts=["127.0.0.1", "localhost", "[::1]", "testserver"],
+)
+templates.env.globals.update(stores=STORES, store_name=store_name)
+
+
+@app.middleware("http")
+async def local(request: Request, call_next):
+    origin = request.headers.get("origin")
+    if request.url.path.rstrip("/") == "/mcp":
+        if not bridge.enabled:
+            return Response(status_code=404)
+        if (
+            not request.client
+            or request.client.host not in ("127.0.0.1", "::1")
+            or origin
+        ):
+            return Response(status_code=403)
+        if not bridge.allow():
+            return Response(status_code=429)
+    if (
+        origin
+        and origin != str(request.base_url).rstrip("/")
+        and request.method != "GET"
+    ):
+        return Response(status_code=403)
+    return await call_next(request)
+
+
+@app.exception_handler(httpx.HTTPError)
+async def upstream(request, exc):
+    return JSONResponse(
+        {"detail": "外部数据请求失败，请稍后重试 · " + str(exc)[:200]}, status_code=502
+    )
+
+
+class Times(BaseModel):
+    keywords: str = Field("03:00", pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    ratings: str = Field("04:00", pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+
+
+times = Times()
+
+
+async def configure(body=None):
+    global times
+    async with async_session_maker() as db:
+        if body:
+            await db.merge(Schedule(id=1, **body.model_dump()))
+            await db.commit()
+        row = await db.get(Schedule, 1)
+    times = Times.model_validate(row, from_attributes=True) if row else Times()
+    for key, value in [
+        ("daily_ranking_update", times.keywords),
+        ("ratings", times.ratings),
+    ]:
+        h, m = map(int, value.split(":"))
+        scheduler.reschedule_job(key, trigger="cron", hour=h, minute=m)
+
+
+@app.put("/api/settings/schedule")
+async def set_times(body: Times):
+    await configure(body)
+    return await settings()
+
+
+@app.get("/api/settings")
+async def settings():
+    return {
+        "times": times,
+        "ai": bool(os.getenv("TIDESONAR_OLLAMA_MODEL")),
+        "deepl": bool(os.getenv("DEEPL_API_KEY")),
+        "mcp": bridge.enabled,
+        "tools": [t.name for t in await bridge.mcp.list_tools()],
+    }
+
+
+@app.post("/api/settings/mcp")
+async def toggle_mcp(request: Request, enabled: bool):
+    if request.headers.get("X-TideSonar") != "local":
+        return Response(status_code=403)
+    bridge.enabled = enabled
+    return await settings()
 
 
 @app.get("/api/dashboard")
@@ -122,7 +223,13 @@ async def verify_page(request: Request):
     return templates.TemplateResponse(request=request, name="verify.html")
 
 
+@app.get("/tools", response_class=HTMLResponse)
+async def research_tools_page(request: Request):
+    """Cross-store ratings, competitor keywords and translation tools."""
+    return templates.TemplateResponse(request=request, name="tools.html")
+
+
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run("tidesonar.web:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("tidesonar.web:app", host="127.0.0.1", port=8000, reload=True)

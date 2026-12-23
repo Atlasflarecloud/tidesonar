@@ -3,19 +3,20 @@
 from pathlib import Path
 
 from fastapi import APIRouter
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from ..core.client import StoreClient
-from ..core.hints import probe as run_probe, Hint
+from ..core.hints import probe as run_probe
+from ..core.storefronts import Country, Term
 
 router = APIRouter(prefix="/api/probe", tags=["probe"])
 
 
 class ProbeRequest(BaseModel):
-    seed: str
-    country: str = "us"
-    depth: int = 0
-    limit: int = 20
+    seed: Term
+    country: Country = "us"
+    depth: int = Field(0, ge=0, le=2)
+    limit: int = Field(20, ge=1, le=5000)
 
 
 class HintResponse(BaseModel):
@@ -33,6 +34,12 @@ class ProbeResponse(BaseModel):
 @router.post("", response_model=ProbeResponse)
 async def probe(request: ProbeRequest):
     """Execute search suggestion probe."""
+    from fastapi import HTTPException
+
+    from ..core.storefronts import STOREFRONTS
+
+    if request.country not in STOREFRONTS:
+        raise HTTPException(422, "该区暂不支持搜索联想")
     cache_dir = Path(".cache/tidesonar")
 
     async with StoreClient(cache_dir) as client:

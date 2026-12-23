@@ -24,8 +24,9 @@
                 <a class="nav-link {{ 'active' if request.url.path.startswith('/apps') else '' }}" href="/apps">应用追踪</a>
                 <a class="nav-link {{ 'active' if request.url.path == '/probe' else '' }}" href="/probe">关键词研究</a>
                 <a class="nav-link {{ 'active' if request.url.path == '/verify' else '' }}" href="/verify">竞品与评价</a>
+                <a class="nav-link {{ 'active' if request.url.path == '/tools' else '' }}" href="/tools">增长工具</a>
             </div>
-            <a class="nav-cta" href="/apps"><i class="fa-solid fa-plus"></i><span>添加应用</span></a>
+            <a class="nav-cta" href="/apps?add=1"><i class="fa-solid fa-plus"></i><span>添加应用</span></a>
             <button class="mobile-menu" type="button" aria-label="打开导航" onclick="document.body.classList.toggle('menu-open')"><i class="fa-solid fa-bars"></i></button>
         </div>
     </nav>

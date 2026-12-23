@@ -4,18 +4,19 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..models import Keyword, App, get_db
+from ..core.storefronts import STORE_CODES, Country, Term
+from ..models import App, Keyword, get_db
 
 router = APIRouter(prefix="/api", tags=["keywords"])
 
 
 class KeywordCreate(BaseModel):
-    term: str
-    country: str = "us"
+    term: Term
+    country: Country = "us"
 
 
 class KeywordResponse(BaseModel):
@@ -24,43 +25,26 @@ class KeywordResponse(BaseModel):
     country: str
     is_active: bool
     current_rank: int | None = None
+    note: str = ""
+    tags: list[dict] = []
 
-    class Config:
-        from_attributes = True
+    model_config = {"from_attributes": True}
 
 
-@router.get("/apps/{app_id}/keywords", response_model=list[KeywordResponse])
-async def list_keywords(app_id: int, db: Annotated[AsyncSession, Depends(get_db)]):
-    """Get all keywords for an app."""
-    stmt = select(Keyword).where(Keyword.app_id == app_id)
-    result = await db.execute(stmt)
-    keywords = result.scalars().all()
+@router.get("/apps/{app_id}/keywords")
+async def list_keywords(
+    app_id: int, db: Annotated[AsyncSession, Depends(get_db)], days: int = 0
+):
+    from ..services.market import inventory
 
-    response = []
-    for keyword in keywords:
-        # Get latest ranking
-        await db.refresh(keyword, ["rankings"])
-        current_rank = None
-        if keyword.rankings:
-            latest = max(keyword.rankings, key=lambda r: r.checked_at)
-            current_rank = latest.rank
-
-        response.append(
-            KeywordResponse(
-                id=keyword.id,
-                term=keyword.term,
-                country=keyword.country,
-                is_active=keyword.is_active,
-                current_rank=current_rank,
-            )
-        )
-
-    return response
+    return await inventory(db, app_id, days)
 
 
 @router.post("/apps/{app_id}/keywords", response_model=KeywordResponse)
 async def create_keyword(
-    app_id: int, keyword_data: KeywordCreate, db: Annotated[AsyncSession, Depends(get_db)]
+    app_id: int,
+    keyword_data: KeywordCreate,
+    db: Annotated[AsyncSession, Depends(get_db)],
 ):
     """Add a keyword to track for an app."""
     # Check if app exists
@@ -71,11 +55,21 @@ async def create_keyword(
     if not app:
         raise HTTPException(status_code=404, detail="App not found")
 
+    if await db.scalar(
+        select(Keyword.id).where(
+            Keyword.app_id == app_id,
+            Keyword.country == keyword_data.country,
+            func.casefold(Keyword.term) == keyword_data.term.casefold(),
+        )
+    ):
+        raise HTTPException(409, "该关键词已在追踪")
     keyword = Keyword(
         app_id=app_id,
         term=keyword_data.term.strip(),
         country=keyword_data.country,
     )
+    if keyword.country not in STORE_CODES:
+        raise HTTPException(status_code=422, detail="Unsupported App Store storefront")
 
     try:
         db.add(keyword)
@@ -93,6 +87,8 @@ async def create_keyword(
         country=keyword.country,
         is_active=keyword.is_active,
         current_rank=None,
+        note=keyword.note,
+        tags=[],
     )
 
 

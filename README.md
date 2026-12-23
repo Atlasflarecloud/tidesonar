@@ -11,9 +11,9 @@ TideSonar 是一个轻量级的 App Store 市场研究工具，为独立开发�
 ## 功能特性
 
 ### Web 界面（推荐）
-现代化的 Web 应用，提供完整的功能和更好的用户体验：
+在浏览器内管理本机 SQLite 数据。
 - 多应用管理和关键词追踪
-- 自动化排名更新（每天凌晨 3 点）
+- 定时排名、全球评分更新，更新时间可配置
 - 交互式趋势图表（Chart.js）
 - 一站式需求探测和竞品验证
 
@@ -28,7 +28,7 @@ TideSonar 是一个轻量级的 App Store 市场研究工具，为独立开发�
 
 ### 安装
 ```bash
-git clone <repo-url>
+git clone https://github.com/Atlasflarecloud/tidesonar.git
 cd tidesonar
 uv sync
 ```
@@ -51,6 +51,31 @@ uv run tidesonar probe "habit" --country us --az --limit 20
 # 验证竞品和评价
 uv run tidesonar verify "visual timer" --country us --reviews --pages 2
 ```
+
+## 声呐 0.3 使用流程
+
+1. 打开 [添加应用](http://127.0.0.1:8000/apps?add=1)，按名称、数字 ID、App Store 链接查询，或新建临时应用。可在列表设置文件夹、拖动文件夹排序、暂停自动更新。
+2. 在应用详情点「添加关键词」（Ctrl / ⌘ + K），用逗号或换行分隔，勾选多个商店。输入时大小写去重，保留重音差异。可组合标签筛选、用双引号精确搜索、设置指标上下限，拖动表头调整顺序。手动批量刷新时需保持页面打开。点击排名看历史，点击榜单反查竞品，点击词条编辑标签和备注。
+3. 在「推荐与反查」粘贴竞品 ID 或链接，查看本机实测词及元数据、联想候选词。勾选后验证榜单再加入应用。可按热度、难度、排名筛选排序。临时应用不产生自身排名，可将关键词、标签和备注复制到已添加的正式应用，源记录保留。
+4. 在「评分趋势」按区或全球采集。全球扫描每次尝试 175 个商店，按顺序限速请求，关闭浏览器后后台继续，服务退出则停止。缺失、失败、零评分分别处理。按 UTC 日期去重，按各区评分数加权。评分数不等于文字评论数。
+5. CSV 可预览、换区、换应用，保留备注和标签名。完整迁移请通过「数据与设置」导出 JSON，在另一台机器的空库中恢复。文件含本地研究数据，注意保管。默认数据库由服务的工作目录决定，建议始终从仓库根目录启动，可用环境变量 `TIDESONAR_DB` 指定同一个绝对路径。
+
+### 数据来源与差异
+
+- 搜索最多请求 200 个 Apple 公开结果。未上榜和未检查分开保存。反查索引仅覆盖本机查询历史。提词取榜单标题的一至三个词的组合，Apple 公开搜索不保证提供副标题。没有接入 Astro 私有数据库、账户、订阅和原生 macOS 系统功能。
+- 难度是本地估算。前十应用各按评分数的十进制对数（六位封顶）计 60 分，星级计 20 分，标题包含关键词计 20 分，总和除以 10。空榜不评分。该公式独立于 Astro。
+- 热度和按分类热搜从自有或获授权的 UTF-8 CSV 载入，表头为 `keyword,store,popularity,category,source`。前 3 列必填，地区用两位代码，热度 0–100。分类使用文件里的名称或代码。未导入时留空，无 Apple Ads 实时数据源。
+- 可选翻译使用服务端环境变量 `DEEPL_API_KEY`。仅在主动翻译或勾选悬停翻译时发送文本。可选 AI 扩词使用本机 Ollama，将 `TIDESONAR_OLLAMA_MODEL` 设为本地已安装且支持结构化输出的模型，重启服务。AI 候选词需单独验证。
+
+### TideSonar 本机 MCP
+
+「增长工具 → 数据与设置」可手动启用，也可设置 `TIDESONAR_MCP=1` 后启动。默认关闭。开启期间同机客户端可读写数据库，删除关键词需传 confirm=true。仅绑定本机，限制每分钟 60 个请求，勿转发到公网。支持 Streamable HTTP 客户端，配置示例如下。
+
+```json
+{"mcpServers":{"tidesonar":{"type":"http","url":"http://127.0.0.1:8000/mcp"}}}
+```
+
+可调用 `list_apps`、`add_app`、`get_app_keywords`、`add_keywords`、`remove_keywords`、`set_keyword_note`、`set_keyword_tag`、`manage_tag`、`get_keyword_performance`、`get_app_ratings`、`search_app_store`、`get_keyword_suggestions`、`extract_competitors_keywords` 和 `get_most_searched_keywords`。MCP 的 appId 使用 Apple 数字 ID，临时应用使用 list_apps 返回的负数标识。HTTP 管理路由 /api/apps/{id} 使用本地行号。
 
 ## CLI 命令详解
 
@@ -112,13 +137,13 @@ uv run tidesonar verify <term> [OPTIONS]
 
 ### 4. 自动化
 - 后台定时任务（APScheduler）
-- 每天凌晨 3 点自动更新所有活跃关键词排名
+- 默认本机时间 03:00 更新活跃关键词，04:00 采集全球评分。修改时间后需保持服务运行，暂停的应用和临时应用跳过定时任务。
 - SQLite 数据库存储历史数据
 
 ## 数据说明
 
 ### 缓存机制
-- HTTP 响应缓存：`.cache/tidesonar/`，24 小时有效
+- 一般查询缓存位于 `.cache/tidesonar/`，24 小时有效。排名和评分刷新主动重新请求，榜单默认显示最近一次快照。
 - 数据库：`.cache/tidesonar/tidesonar.db`（仅 Web 模式）
 
 ### 速率限制
@@ -130,10 +155,9 @@ uv run tidesonar verify <term> [OPTIONS]
 - 排名基于搜索结果顺序，不完全等同于 App Store 实际排名
 
 ### 支持的市场
-- 🇺🇸 美国 (us)
-- 🇨🇳 中国 (cn)
-- 🇬🇧 英国 (gb)
-- 🇯🇵 日本 (jp)
+内置 175 个 App Store 地区的语言表，其中 115 区配置了搜索联想标识。各区应用上架情况、Apple 接口的支持及返回条数有差异。iOS、iPadOS 和 macOS 使用对应的公开软件搜索实体。visionOS 使用通用软件搜索，无法单独核实原生榜单。同一 Apple ID 只能建立一个正式应用。
+
+语言参考 [Apple App Store localizations](https://developer.apple.com/help/app-store-connect/reference/app-information/app-store-localizations/)，商店编号参考 [app-store-scraper markets](https://github.com/facundoolano/app-store-scraper/blob/master/lib/constants.js)。
 
 ## 测试
 
@@ -179,9 +203,3 @@ uv run pytest
 ## 贡献
 
 欢迎提交 Issue 和 Pull Request！
-
-## Web 工作台升级
-
-Web 首页已调整为轻量 ASO 研究工作台，包含真实数据库统计、应用追踪、关键词研究和竞品评价入口。关键词研究结果可直接加入已追踪 App。竞品结果支持继续从名称展开搜索建议，并可加入追踪列表。
-
-当前数据来自 Apple 公开搜索与评价接口。关键词建议频次是相对需求线索，不代表实际搜索量。排名只反映公开搜索结果中的位置。Apple Ads 提供的 popularity / difficulty、90+ 商店覆盖和 DeepL 翻译依赖额外服务或凭据，当前版本不会模拟这些数据。现有关键词与排名功能支持美国、中国、英国、日本四个 storefront。

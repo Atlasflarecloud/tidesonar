@@ -21,7 +21,7 @@ CACHE_DIR = Path(".cache/tidesonar")
 
 
 @app.command()
-def probe(seed: str, country: str = typer.Option("us", help="Storefront: us, cn, gb, jp."),
+def probe(seed: str, country: str = typer.Option("us", help="Two-letter hint storefront code."),
           az: bool = typer.Option(False, "--az", help="Expand seed with A-Z suffixes."),
           limit: int = typer.Option(20, min=1, help="Maximum suggestions to show."),
           depth: int = typer.Option(0, min=0, max=2, help="A-Z expansion levels (0-2).")) -> None:

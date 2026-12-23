@@ -1,21 +1,22 @@
 """API routes for ranking data."""
 
-from typing import Annotated
 from datetime import datetime
+from pathlib import Path
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ..core.client import StoreClient
+from ..core.clock import utc_now
 from ..models import Keyword, Ranking, get_db
 from ..services.ranking_tracker import (
-    track_keyword_ranking,
-    save_ranking,
     get_ranking_history,
+    save_ranking,
+    track_keyword_ranking,
 )
-from ..core.client import StoreClient
-from pathlib import Path
 
 router = APIRouter(prefix="/api/rankings", tags=["rankings"])
 
@@ -25,8 +26,7 @@ class RankingResponse(BaseModel):
     rank: int | None
     checked_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = {"from_attributes": True}
 
 
 class TrendDataPoint(BaseModel):
@@ -68,7 +68,19 @@ async def get_keyword_trend(
     if not keyword:
         raise HTTPException(status_code=404, detail="Keyword not found")
 
-    rankings = await get_ranking_history(db, keyword_id, limit=days)
+    from datetime import timedelta
+
+    since = utc_now().replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(
+        days=max(0, min(days, 3650) - 1)
+    )
+    rankings = list(
+        await db.scalars(
+            select(Ranking)
+            .where(Ranking.keyword_id == keyword_id, Ranking.checked_at >= since)
+            .order_by(Ranking.checked_at, Ranking.id)
+        )
+    )
+    rankings = list({r.checked_at.date(): r for r in rankings}.values())
 
     # Sort by date ascending for chart
     rankings.sort(key=lambda r: r.checked_at)
@@ -104,9 +116,12 @@ async def track_keyword(
     await db.refresh(keyword, ["app"])
 
     cache_dir = Path(".cache/tidesonar")
-    async with StoreClient(cache_dir) as client:
+    async with StoreClient(cache_dir, ttl=0) as client:
         rank = await track_keyword_ranking(db, client, keyword)
-        await save_ranking(db, keyword.id, rank)
+        if keyword.app.app_id > 0:
+            await save_ranking(db, keyword.id, rank)
+        else:
+            await db.commit()
 
     return {
         "keyword_id": keyword.id,

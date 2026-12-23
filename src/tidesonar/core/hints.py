@@ -5,10 +5,11 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 
 from .client import StoreClient
+from .storefronts import STOREFRONTS
 
 
 HINTS_URL = "https://search.itunes.apple.com/WebObjects/MZSearchHints.woa/wa/hints"
-STOREFRONTS = {"us": "143441", "cn": "143465", "gb": "143444", "jp": "143462"}
+
 
 
 @dataclass

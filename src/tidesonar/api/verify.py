@@ -2,22 +2,24 @@
 
 from pathlib import Path
 
+import httpx
 from fastapi import APIRouter
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from ..core.client import StoreClient
-from ..core.search import search_apps
 from ..core.reviews import fetch_reviews
+from ..core.search import search_apps
+from ..core.storefronts import Country, Term
 
 router = APIRouter(prefix="/api/verify", tags=["verify"])
 
 
 class VerifyRequest(BaseModel):
-    term: str
-    country: str = "us"
+    term: Term
+    country: Country = "us"
     reviews: bool = False
-    limit: int = 15
-    pages: int = 1
+    limit: int = Field(15, ge=1, le=200)
+    pages: int = Field(1, ge=1, le=2)
 
 
 class AppResponse(BaseModel):
@@ -69,8 +71,8 @@ async def verify(request: VerifyRequest):
                         client, app.app_id, request.country, request.pages
                     )
                     reviews.extend(app_reviews)
-                except Exception as e:
-                    errors.append(f"{app.app_id} ({app.name}): {str(e)}")
+                except (httpx.HTTPError, ValueError, KeyError, TypeError, OSError) as e:
+                    errors.append(f"{app.app_id} ({app.name}): {e!s}")
 
     return VerifyResponse(
         apps=[

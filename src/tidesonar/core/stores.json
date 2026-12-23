@@ -1,0 +1,1292 @@
+{
+  "ae": {
+    "front": "143481",
+    "name": "United Arab Emirates",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Arabic"
+    ]
+  },
+  "af": {
+    "front": null,
+    "name": "Afghanistan",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "ag": {
+    "front": null,
+    "name": "Antigua and Barbuda",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "ai": {
+    "front": "143538",
+    "name": "Anguilla",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "al": {
+    "front": null,
+    "name": "Albania",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "am": {
+    "front": "143524",
+    "name": "Armenia",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "ao": {
+    "front": "143564",
+    "name": "Angola",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "ar": {
+    "front": "143505",
+    "name": "Argentina",
+    "primary": "Spanish (Mexico)",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "at": {
+    "front": "143445",
+    "name": "Austria",
+    "primary": "German",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "au": {
+    "front": "143460",
+    "name": "Australia",
+    "primary": "English (Australia)",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "az": {
+    "front": "143568",
+    "name": "Azerbaijan",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "ba": {
+    "front": null,
+    "name": "Bosnia and Herzegovina",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Croatian"
+    ]
+  },
+  "bb": {
+    "front": "143541",
+    "name": "Barbados",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "be": {
+    "front": "143446",
+    "name": "Belgium",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Dutch",
+      "French"
+    ]
+  },
+  "bf": {
+    "front": null,
+    "name": "Burkina Faso",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "French"
+    ]
+  },
+  "bg": {
+    "front": "143526",
+    "name": "Bulgaria",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "bh": {
+    "front": "143559",
+    "name": "Bahrain",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Arabic"
+    ]
+  },
+  "bj": {
+    "front": null,
+    "name": "Benin",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "French"
+    ]
+  },
+  "bm": {
+    "front": "143542",
+    "name": "Bermuda",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "bn": {
+    "front": "143560",
+    "name": "Brunei",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "bo": {
+    "front": "143556",
+    "name": "Bolivia",
+    "primary": "Spanish (Mexico)",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "br": {
+    "front": "143503",
+    "name": "Brazil",
+    "primary": "Portuguese (Brazil)",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "bs": {
+    "front": null,
+    "name": "Bahamas",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "bt": {
+    "front": null,
+    "name": "Bhutan",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "bw": {
+    "front": "143525",
+    "name": "Botswana",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "by": {
+    "front": "143565",
+    "name": "Belarus",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "bz": {
+    "front": "143555",
+    "name": "Belize",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Spanish (Mexico)"
+    ]
+  },
+  "ca": {
+    "front": "143455",
+    "name": "Canada",
+    "primary": "English (Canada)",
+    "secondary": [
+      "French (Canada)"
+    ]
+  },
+  "cd": {
+    "front": null,
+    "name": "Congo, Democratic Republic of the",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "French"
+    ]
+  },
+  "cg": {
+    "front": null,
+    "name": "Congo, Republic of the",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "French"
+    ]
+  },
+  "ch": {
+    "front": "143459",
+    "name": "Switzerland",
+    "primary": "German",
+    "secondary": [
+      "English (U.K.)",
+      "French",
+      "Italian"
+    ]
+  },
+  "ci": {
+    "front": null,
+    "name": "Cote d’Ivoire",
+    "primary": "French",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "cl": {
+    "front": "143483",
+    "name": "Chile",
+    "primary": "Spanish (Mexico)",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "cm": {
+    "front": null,
+    "name": "Cameroon",
+    "primary": "French",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "cn": {
+    "front": "143465",
+    "name": "China mainland",
+    "primary": "Simplified Chinese",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "co": {
+    "front": "143501",
+    "name": "Colombia",
+    "primary": "Spanish (Mexico)",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "cr": {
+    "front": "143495",
+    "name": "Costa Rica",
+    "primary": "Spanish (Mexico)",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "cv": {
+    "front": null,
+    "name": "Cape Verde",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "cy": {
+    "front": "143557",
+    "name": "Cyprus",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Greek",
+      "Turkish"
+    ]
+  },
+  "cz": {
+    "front": "143489",
+    "name": "Czechia",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Czech"
+    ]
+  },
+  "de": {
+    "front": "143443",
+    "name": "Germany",
+    "primary": "German",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "dk": {
+    "front": "143458",
+    "name": "Denmark",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Danish"
+    ]
+  },
+  "dm": {
+    "front": "143545",
+    "name": "Dominica",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "do": {
+    "front": null,
+    "name": "Dominican Republic",
+    "primary": "Spanish (Mexico)",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "dz": {
+    "front": "143563",
+    "name": "Algeria",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Arabic",
+      "French"
+    ]
+  },
+  "ec": {
+    "front": "143509",
+    "name": "Ecuador",
+    "primary": "Spanish (Mexico)",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "ee": {
+    "front": "143518",
+    "name": "Estonia",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "eg": {
+    "front": "143516",
+    "name": "Egypt",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Arabic",
+      "French"
+    ]
+  },
+  "es": {
+    "front": "143454",
+    "name": "Spain",
+    "primary": "Spanish (Spain)",
+    "secondary": [
+      "Catalan",
+      "English (U.K.)"
+    ]
+  },
+  "fi": {
+    "front": "143447",
+    "name": "Finland",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Finnish"
+    ]
+  },
+  "fj": {
+    "front": null,
+    "name": "Fiji",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "fm": {
+    "front": null,
+    "name": "Micronesia",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "fr": {
+    "front": "143442",
+    "name": "France",
+    "primary": "French",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "ga": {
+    "front": null,
+    "name": "Gabon",
+    "primary": "French",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "gb": {
+    "front": "143444",
+    "name": "United Kingdom",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "gd": {
+    "front": "143546",
+    "name": "Grenada",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "ge": {
+    "front": null,
+    "name": "Georgia",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "gh": {
+    "front": "143573",
+    "name": "Ghana",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "gm": {
+    "front": null,
+    "name": "Gambia",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "gr": {
+    "front": "143448",
+    "name": "Greece",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Greek"
+    ]
+  },
+  "gt": {
+    "front": "143504",
+    "name": "Guatemala",
+    "primary": "Spanish (Mexico)",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "gw": {
+    "front": null,
+    "name": "Guinea-Bissau",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "French"
+    ]
+  },
+  "gy": {
+    "front": "143553",
+    "name": "Guyana",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "French"
+    ]
+  },
+  "hk": {
+    "front": "143463",
+    "name": "Hong Kong",
+    "primary": "Chinese (Traditional)",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "hn": {
+    "front": "143510",
+    "name": "Honduras",
+    "primary": "Spanish (Mexico)",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "hr": {
+    "front": "143494",
+    "name": "Croatia",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Croatian"
+    ]
+  },
+  "hu": {
+    "front": "143482",
+    "name": "Hungary",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Hungarian"
+    ]
+  },
+  "id": {
+    "front": "143476",
+    "name": "Indonesia",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Indonesian"
+    ]
+  },
+  "ie": {
+    "front": "143449",
+    "name": "Ireland",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "il": {
+    "front": "143491",
+    "name": "Israel",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Hebrew"
+    ]
+  },
+  "in": {
+    "front": "143467",
+    "name": "India",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Bangla",
+      "Gujarati",
+      "Hindi",
+      "Kannada",
+      "Malayalam",
+      "Marathi",
+      "Odia",
+      "Punjabi",
+      "Tamil",
+      "Telugu",
+      "Urdu"
+    ]
+  },
+  "iq": {
+    "front": null,
+    "name": "Iraq",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Arabic"
+    ]
+  },
+  "is": {
+    "front": "143558",
+    "name": "Iceland",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "it": {
+    "front": "143450",
+    "name": "Italy",
+    "primary": "Italian",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "jm": {
+    "front": "143511",
+    "name": "Jamaica",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "jo": {
+    "front": "143528",
+    "name": "Jordan",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Arabic"
+    ]
+  },
+  "jp": {
+    "front": "143462",
+    "name": "Japan",
+    "primary": "Japanese",
+    "secondary": [
+      "English (US)"
+    ]
+  },
+  "ke": {
+    "front": "143529",
+    "name": "Kenya",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "kg": {
+    "front": null,
+    "name": "Kyrgyzstan",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "kh": {
+    "front": null,
+    "name": "Cambodia",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "French"
+    ]
+  },
+  "kn": {
+    "front": null,
+    "name": "St. Kitts and Nevis",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "kr": {
+    "front": "143466",
+    "name": "Republic of Korea",
+    "primary": "Korean",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "kw": {
+    "front": "143493",
+    "name": "Kuwait",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Arabic"
+    ]
+  },
+  "ky": {
+    "front": "143544",
+    "name": "Cayman Islands",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "kz": {
+    "front": null,
+    "name": "Kazakhstan",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "la": {
+    "front": null,
+    "name": "Laos",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "French"
+    ]
+  },
+  "lb": {
+    "front": "143497",
+    "name": "Lebanon",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Arabic",
+      "French"
+    ]
+  },
+  "lc": {
+    "front": null,
+    "name": "St. Lucia",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "lk": {
+    "front": "143486",
+    "name": "Sri Lanka",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "lr": {
+    "front": null,
+    "name": "Liberia",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "lt": {
+    "front": "143520",
+    "name": "Lithuania",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "lu": {
+    "front": "143451",
+    "name": "Luxembourg",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "French",
+      "German"
+    ]
+  },
+  "lv": {
+    "front": "143519",
+    "name": "Latvia",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "ly": {
+    "front": null,
+    "name": "Libya",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Arabic"
+    ]
+  },
+  "ma": {
+    "front": null,
+    "name": "Morocco",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Arabic",
+      "French"
+    ]
+  },
+  "md": {
+    "front": null,
+    "name": "Moldova",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "me": {
+    "front": null,
+    "name": "Montenegro",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Croatian"
+    ]
+  },
+  "mg": {
+    "front": "143531",
+    "name": "Madagascar",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "French"
+    ]
+  },
+  "mk": {
+    "front": "143530",
+    "name": "North Macedonia",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "ml": {
+    "front": "143532",
+    "name": "Mali",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "French"
+    ]
+  },
+  "mm": {
+    "front": null,
+    "name": "Myanmar",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "mn": {
+    "front": null,
+    "name": "Mongolia",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "mo": {
+    "front": "143515",
+    "name": "Macau",
+    "primary": "Chinese (Traditional)",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "mr": {
+    "front": null,
+    "name": "Mauritania",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Arabic",
+      "French"
+    ]
+  },
+  "ms": {
+    "front": "143547",
+    "name": "Montserrat",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "mt": {
+    "front": "143521",
+    "name": "Malta",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "mu": {
+    "front": "143533",
+    "name": "Mauritius",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "French"
+    ]
+  },
+  "mv": {
+    "front": null,
+    "name": "Maldives",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "mw": {
+    "front": null,
+    "name": "Malawi",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "mx": {
+    "front": "143468",
+    "name": "Mexico",
+    "primary": "Spanish (Mexico)",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "my": {
+    "front": "143473",
+    "name": "Malaysia",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Malay"
+    ]
+  },
+  "mz": {
+    "front": null,
+    "name": "Mozambique",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "na": {
+    "front": null,
+    "name": "Namibia",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "ne": {
+    "front": "143534",
+    "name": "Niger",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "French"
+    ]
+  },
+  "ng": {
+    "front": "143561",
+    "name": "Nigeria",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "ni": {
+    "front": "143512",
+    "name": "Nicaragua",
+    "primary": "Spanish (Mexico)",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "nl": {
+    "front": "143452",
+    "name": "Netherlands",
+    "primary": "Dutch",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "no": {
+    "front": "143457",
+    "name": "Norway",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Norwegian"
+    ]
+  },
+  "np": {
+    "front": "143484",
+    "name": "Nepal",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "nr": {
+    "front": null,
+    "name": "Nauru",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "nz": {
+    "front": "143461",
+    "name": "New Zealand",
+    "primary": "English (Australia)",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "om": {
+    "front": "143562",
+    "name": "Oman",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Arabic"
+    ]
+  },
+  "pa": {
+    "front": "143485",
+    "name": "Panama",
+    "primary": "Spanish (Mexico)",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "pe": {
+    "front": "143507",
+    "name": "Peru",
+    "primary": "Spanish (Mexico)",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "pg": {
+    "front": null,
+    "name": "Papua New Guinea",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "ph": {
+    "front": "143474",
+    "name": "Philippines",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "pk": {
+    "front": "143477",
+    "name": "Pakistan",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Urdu"
+    ]
+  },
+  "pl": {
+    "front": "143478",
+    "name": "Poland",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Polish"
+    ]
+  },
+  "pt": {
+    "front": "143453",
+    "name": "Portugal",
+    "primary": "Portuguese (Portugal)",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "pw": {
+    "front": null,
+    "name": "Palau",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "py": {
+    "front": "143513",
+    "name": "Paraguay",
+    "primary": "Spanish (Mexico)",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "qa": {
+    "front": "143498",
+    "name": "Qatar",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Arabic"
+    ]
+  },
+  "ro": {
+    "front": "143487",
+    "name": "Romania",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Romanian"
+    ]
+  },
+  "rs": {
+    "front": null,
+    "name": "Serbia",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Croatian"
+    ]
+  },
+  "ru": {
+    "front": "143469",
+    "name": "Russia",
+    "primary": "Russian",
+    "secondary": [
+      "English (U.K.)",
+      "Ukrainian"
+    ]
+  },
+  "rw": {
+    "front": null,
+    "name": "Rwanda",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "French"
+    ]
+  },
+  "sa": {
+    "front": "143479",
+    "name": "Saudi Arabia",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Arabic"
+    ]
+  },
+  "sb": {
+    "front": null,
+    "name": "Solomon Islands",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "sc": {
+    "front": null,
+    "name": "Seychelles",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "French"
+    ]
+  },
+  "se": {
+    "front": "143456",
+    "name": "Sweden",
+    "primary": "Swedish",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "sg": {
+    "front": "143464",
+    "name": "Singapore",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Chinese (Simplified)"
+    ]
+  },
+  "si": {
+    "front": "143499",
+    "name": "Slovenia",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Slovenian"
+    ]
+  },
+  "sk": {
+    "front": "143496",
+    "name": "Slovakia",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Slovak"
+    ]
+  },
+  "sl": {
+    "front": null,
+    "name": "Sierra Leone",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "sn": {
+    "front": "143535",
+    "name": "Senegal",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "French"
+    ]
+  },
+  "sr": {
+    "front": "143554",
+    "name": "Suriname",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Dutch"
+    ]
+  },
+  "st": {
+    "front": null,
+    "name": "Sao Tome and Principe",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "sv": {
+    "front": "143506",
+    "name": "El Salvador",
+    "primary": "Spanish (Mexico)",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "sz": {
+    "front": null,
+    "name": "Eswatini",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "tc": {
+    "front": null,
+    "name": "Turks and Caicos Islands",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "td": {
+    "front": null,
+    "name": "Chad",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "French"
+    ]
+  },
+  "th": {
+    "front": "143475",
+    "name": "Thailand",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Thai"
+    ]
+  },
+  "tj": {
+    "front": null,
+    "name": "Tajikistan",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "tm": {
+    "front": null,
+    "name": "Turkmenistan",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "tn": {
+    "front": "143536",
+    "name": "Tunisia",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Arabic",
+      "French"
+    ]
+  },
+  "to": {
+    "front": null,
+    "name": "Tonga",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "tr": {
+    "front": "143480",
+    "name": "Türkiye",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Turkish"
+    ]
+  },
+  "tt": {
+    "front": null,
+    "name": "Trinidad and Tobago",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "French"
+    ]
+  },
+  "tw": {
+    "front": "143470",
+    "name": "Taiwan",
+    "primary": "Chinese (Traditional)",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "tz": {
+    "front": "143572",
+    "name": "Tanzania",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "ua": {
+    "front": "143492",
+    "name": "Ukraine",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Russian",
+      "Ukrainian"
+    ]
+  },
+  "ug": {
+    "front": "143537",
+    "name": "Uganda",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "us": {
+    "front": "143441",
+    "name": "United States",
+    "primary": "English (US)",
+    "secondary": [
+      "Arabic",
+      "Chinese (Simplified)",
+      "Chinese (Traditional)",
+      "French",
+      "Korean",
+      "Portuguese (Brazil)",
+      "Russian",
+      "Spanish (Mexico)",
+      "Vietnamese"
+    ]
+  },
+  "uy": {
+    "front": "143514",
+    "name": "Uruguay",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Spanish (Mexico)"
+    ]
+  },
+  "uz": {
+    "front": "143566",
+    "name": "Uzbekistan",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "vc": {
+    "front": null,
+    "name": "St. Vincent and the Grenadines",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "ve": {
+    "front": "143502",
+    "name": "Venezuela",
+    "primary": "Spanish (Mexico)",
+    "secondary": [
+      "English (U.K.)"
+    ]
+  },
+  "vg": {
+    "front": "143543",
+    "name": "British Virgin Islands",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "vn": {
+    "front": "143471",
+    "name": "Vietnam",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Vietnamese"
+    ]
+  },
+  "vu": {
+    "front": null,
+    "name": "Vanuatu",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "French"
+    ]
+  },
+  "xk": {
+    "front": null,
+    "name": "Kosovo",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "ye": {
+    "front": "143571",
+    "name": "Yemen",
+    "primary": "English (U.K.)",
+    "secondary": [
+      "Arabic"
+    ]
+  },
+  "za": {
+    "front": "143472",
+    "name": "South Africa",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "zm": {
+    "front": null,
+    "name": "Zambia",
+    "primary": "English (U.K.)",
+    "secondary": []
+  },
+  "zw": {
+    "front": null,
+    "name": "Zimbabwe",
+    "primary": "English (U.K.)",
+    "secondary": []
+  }
+}
