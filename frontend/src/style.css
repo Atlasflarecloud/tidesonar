@@ -1,0 +1,171 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@custom-variant dark (&:is(.dark *));
+@theme inline {
+  --color-background: #fff;
+  --color-foreground: #20222c;
+  --color-card: #fff;
+  --color-card-foreground: #20222c;
+  --color-popover: #fff;
+  --color-popover-foreground: #20222c;
+  --color-primary: #6044e8;
+  --color-primary-foreground: white;
+  --color-secondary: #f2f3f6;
+  --color-secondary-foreground: #2b303e;
+  --color-accent: #f0effa;
+  --color-accent-foreground: #452ac1;
+  --color-muted: #f6f7f9;
+  --color-muted-foreground: #656b7b;
+  --color-destructive: #c52944;
+  --color-border: #e7e8ef;
+  --color-input: #dcdee7;
+  --color-ring: #7057ed;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+  --font-sans: Inter, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', sans-serif;
+}
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground text-sm antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+  button:not(:disabled),
+  [role='button'],
+  select {
+    cursor: pointer;
+  }
+  button:focus-visible,
+  a:focus-visible,
+  select:focus-visible {
+    outline: 2px solid #7057ed;
+    outline-offset: 2px;
+  }
+  h2 {
+    @apply text-lg font-semibold tracking-tight;
+  }
+  h3 {
+    @apply text-sm font-semibold;
+  }
+  small {
+    @apply text-xs text-muted-foreground;
+  }
+  svg.lucide {
+    stroke-width: 1.85;
+  }
+}
+@layer components {
+  .row {
+    @apply flex items-center gap-2;
+  }
+  .spread {
+    @apply flex items-center justify-between gap-2;
+  }
+  .side {
+    @apply flex items-center gap-3 py-2 px-3 text-[13px] font-medium text-slate-700 w-full rounded-lg hover:bg-black/4 text-left;
+  }
+  .side[data-active='true'] {
+    @apply bg-[#eae7fd] text-[#4f34c8] font-semibold;
+  }
+  .sectionlabel {
+    @apply text-xs font-medium text-muted-foreground px-3;
+  }
+  .panel {
+    @apply border bg-background rounded-xl p-5 space-y-4;
+  }
+  .hint {
+    @apply text-[13px] leading-6 text-muted-foreground;
+  }
+  .field {
+    @apply h-9 min-w-0 max-w-full bg-white rounded-lg border border-input px-3 shadow-xs text-[13px];
+  }
+  .gridtable {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+    white-space: nowrap;
+    text-align: left;
+    font-size: 13px;
+  }
+  .gridtable th {
+    @apply sticky top-0 z-10 bg-[#f8f9fb] border-b h-10 font-medium text-xs text-[#626979] px-3;
+  }
+  .gridtable td {
+    @apply border-b border-[#edeef3] px-3 h-12;
+  }
+  .gridtable tr:hover td {
+    @apply bg-[#f7f7ff];
+  }
+  .gridtable tr[data-active='true'] td {
+    @apply bg-violet-50;
+  }
+  .dense td {
+    height: 37px;
+  }
+  .s-icon {
+    @apply size-8 rounded-lg hover:bg-black/5 inline-flex items-center justify-center text-slate-600 shrink-0;
+  }
+  .action {
+    @apply text-primary hover:underline font-medium;
+  }
+  .mini {
+    @apply inline-flex items-center justify-center rounded-md px-2 py-0.5 text-xs font-medium bg-secondary text-muted-foreground;
+  }
+  .positive {
+    color: #087c56;
+  }
+  .negative {
+    color: #c5354b;
+  }
+  .navbutton {
+    @apply flex items-center gap-1.5 px-3 h-8 rounded-md font-medium text-[13px] text-muted-foreground hover:text-foreground;
+  }
+  .navbutton[data-active='true'] {
+    @apply bg-white text-foreground shadow-sm ring-1 ring-black/5;
+  }
+}
+[data-slot='button'] {
+  font-size: 13px;
+}
+[data-slot='dialog-content'] {
+  max-height: 90dvh;
+  overflow: auto;
+}
+[data-slot='dropdown-menu-item'] {
+  cursor: pointer;
+  font-size: 13px;
+}
+input[type='color'] {
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.keyword-table tr:nth-child(even):not(:hover):not([data-active='true']) td {
+  background: #fafbfc;
+}
+@media (max-width: 640px) {
+  header [data-slot='button'] {
+    padding-inline: 0.55rem;
+    font-size: 12px;
+  }
+  header .navbutton {
+    padding-inline: 0.55rem;
+  }
+  header .ml-auto {
+    margin-left: 0;
+  }
+  .panel {
+    padding: 14px;
+  }
+}

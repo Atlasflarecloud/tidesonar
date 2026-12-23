@@ -6,7 +6,7 @@ TideSonar 是一个轻量级的 App Store 市场研究工具，为独立开发�
 - 🔍 **需求探测**：挖掘搜索建议，发现长尾关键词
 - 📊 **关键词追踪**：监控应用排名变化，可视化趋势
 - 🎯 **竞品分析**：搜索竞品，分析评分、更新频率和用户痛点
-- 💬 **评价收集**：自动收集 2-3 星评价，识别改进机会
+- 💬 **评价收集**：网页可筛选一至五星近期评论，CLI 默认聚焦二、三星评价
 
 ## 功能特性
 
@@ -41,7 +41,22 @@ uv run python -m tidesonar.web
 uv run uvicorn tidesonar.web:app --reload --port 8000
 ```
 
-访问 http://localhost:8000
+访问 http://127.0.0.1:8000 。编译产物随项目分发，日常启动只需要 Python 服务。
+
+### 前端开发
+
+使用 Node.js 22.12+ 或 24，在仓库根目录执行以下命令。构建后将 `src/tidesonar/static/ui` 与源码一起提交。图表、字体样式和组件脚本由本机提供。
+
+```bash
+cd frontend
+npm ci
+npm test
+npm run build
+cd ..
+uv run pytest -q
+```
+
+界面结构和验证步骤见 [Web 开发说明](WEB_IMPLEMENTATION.md)。
 
 ### 使用 CLI
 ```bash
@@ -52,7 +67,9 @@ uv run tidesonar probe "habit" --country us --az --limit 20
 uv run tidesonar verify "visual timer" --country us --reviews --pages 2
 ```
 
-## 声呐 0.3 使用流程
+## 声呐 0.4 使用流程
+
+本地工作台使用 React 19、shadcn/ui 和 Tailwind CSS 4。启动后直接进入关键词表。空库会显示带「示例」标记的 Habit Flow 和模拟数据，添加第一个应用后自动切换。应用数和关键词数没有套餐配额，采集速度受网络、设备和 Apple 限流影响。
 
 1. 打开 [添加应用](http://127.0.0.1:8000/apps?add=1)，按名称、数字 ID、App Store 链接查询，或新建临时应用。可在列表设置文件夹、拖动文件夹排序、暂停自动更新。
 2. 在应用详情点「添加关键词」（Ctrl / ⌘ + K），用逗号或换行分隔，勾选多个商店。输入时大小写去重，保留重音差异。可组合标签筛选、用双引号精确搜索、设置指标上下限，拖动表头调整顺序。手动批量刷新时需保持页面打开。点击排名看历史，点击榜单反查竞品，点击词条编辑标签和备注。
@@ -69,7 +86,7 @@ uv run tidesonar verify "visual timer" --country us --reviews --pages 2
 
 ### TideSonar 本机 MCP
 
-「增长工具 → 数据与设置」可手动启用，也可设置 `TIDESONAR_MCP=1` 后启动。默认关闭。开启期间同机客户端可读写数据库，删除关键词需传 confirm=true。仅绑定本机，限制每分钟 60 个请求，勿转发到公网。支持 Streamable HTTP 客户端，配置示例如下。
+左下角「数据与设置」可手动启用，也可设置 `TIDESONAR_MCP=1` 后启动。默认关闭。开启期间同机客户端可读写数据库，删除关键词需传 confirm=true。仅绑定本机，限制每分钟 60 个请求，勿转发到公网。支持 Streamable HTTP 客户端，配置示例如下。
 
 ```json
 {"mcpServers":{"tidesonar":{"type":"http","url":"http://127.0.0.1:8000/mcp"}}}
@@ -175,11 +192,10 @@ uv run pytest
 
 ### Web
 - FastAPI - Web 框架
-- Jinja2 - 服务端模板
+- React 19、Vite 7 和 shadcn/ui - 组件与构建
 - SQLAlchemy - ORM
 - APScheduler - 定时任务
-- TailwindCSS - 样式框架
-- Alpine.js - 轻量交互
+- Tailwind CSS 4 - 样式框架
 - Chart.js - 图表可视化
 
 ## 使用场景

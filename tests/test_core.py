@@ -52,6 +52,8 @@ def test_reviews_filter_and_missing_fields():
     entries.append({"title": {"label": "No rating"}})
     reviews = parse_reviews(json.dumps({"feed": {"entry": entries}}).encode(), 12)
     assert [review.rating for review in reviews] == [2, 3]
+    raw = json.dumps({"feed": {"entry": entries}}).encode()
+    assert [r.rating for r in parse_reviews(raw, 12, all_stars=True)] == [1, 2, 3, 4, 5]
     assert parse_reviews(b'{"feed": {}}', 12) == []
 
 

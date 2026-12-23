@@ -219,6 +219,7 @@ async def search_app_store(
             "rating_count": app.rating_count,
             "price": app.price,
             "genre": app.genre,
+            "icon": app.icon,
         }
         for app in apps
     ]

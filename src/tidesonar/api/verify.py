@@ -25,6 +25,7 @@ class VerifyRequest(BaseModel):
 class AppResponse(BaseModel):
     app_id: int
     name: str
+    icon: str
     developer: str
     rating: float | None
     rating_count: int
@@ -68,7 +69,11 @@ async def verify(request: VerifyRequest):
             for app in apps:
                 try:
                     app_reviews = await fetch_reviews(
-                        client, app.app_id, request.country, request.pages
+                        client,
+                        app.app_id,
+                        request.country,
+                        request.pages,
+                        all_stars=True,
                     )
                     reviews.extend(app_reviews)
                 except (httpx.HTTPError, ValueError, KeyError, TypeError, OSError) as e:
@@ -79,6 +84,7 @@ async def verify(request: VerifyRequest):
             AppResponse(
                 app_id=app.app_id,
                 name=app.name,
+                icon=app.icon,
                 developer=app.developer,
                 rating=app.rating,
                 rating_count=app.rating_count,

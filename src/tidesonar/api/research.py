@@ -201,6 +201,7 @@ async def lookup(apple_id: int, country: Country = "us"):
         "app_id": apple_id,
         "developer": item.get("artistName"),
         "bundle_id": item.get("bundleId"),
+        "icon": item.get("artworkUrl100"),
     }
 
 
@@ -328,6 +329,18 @@ async def discover(
     return await market.suggest(
         db, app_id, country, platform, term, category, extract, hot, ai
     )
+
+
+@router.get("/apps/{app_id}/reviews")
+async def reviews(app_id: int, country: Country, db: DB):
+    """Read one page of recent reviews, including all star levels."""
+    from ..core.reviews import fetch_reviews
+
+    app = await db.get(App, app_id)
+    if not app or app.app_id <= 0:
+        raise HTTPException(422, "需要已发布的应用")
+    async with StoreClient(CACHE, ttl=900) as client:
+        return await fetch_reviews(client, app.app_id, country, all_stars=True)
 
 
 @router.get("/apps/{app_id}/ratings")

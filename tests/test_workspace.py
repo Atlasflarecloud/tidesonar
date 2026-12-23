@@ -114,6 +114,7 @@ async def test_index_ranking_and_popularity(client, monkeypatch):
         "popularity"
     ] == 56
     row = (await c.get("apps/1/keywords")).json()[0]
+    assert row["leaders"][0]["app_id"] == 501
     assert row["total"] == 1 and row["difficulty"] > 0 and row["popularity"] == 56
 
     async def failure(*args):
@@ -269,3 +270,28 @@ async def test_upgrade_preserves_existing_rows(client):
     assert (await client.get("apps/1")).json()["platform"] == "ios"
     row = (await client.get("apps/1/keywords")).json()[0]
     assert row["term"] == "existing" and row["note"] == ""
+
+
+@pytest.mark.asyncio
+async def test_workspace_assets_and_reviews(client, monkeypatch):
+    import re
+
+    from tidesonar.core.client import StoreClient
+
+    for url in ("/", "/apps", "/apps/1", "/tools", "/probe", "/verify"):
+        page = await client.get("/.." + url)
+        assert page.is_success and 'id="root"' in page.text
+        assert "cdn." not in page.text
+    assets = re.findall(r'"/static/ui/([^"]+)"', page.text)
+    assert len(assets) >= 2
+    for asset in assets:
+        assert (await client.get("/../static/ui/" + asset)).is_success
+
+    async def fake_get(self, url):
+        assert "/us/rss/customerreviews/page=1/id=501/" in url
+        return b'{"feed":{"entry":[{"im:rating":{"label":"5"}}]}}'
+
+    monkeypatch.setattr(StoreClient, "get", fake_get)
+    await create(client)
+    result = await client.get("apps/1/reviews?country=us")
+    assert result.json()[0]["rating"] == 5

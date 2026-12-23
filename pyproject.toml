@@ -1,6 +1,6 @@
 [project]
 name = "tidesonar"
-version = "0.3.0"
+version = "0.4.0"
 description = "A lightweight App Store demand and competitor signal CLI"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -10,7 +10,6 @@ dependencies = [
     "typer>=0.27.2",
     "fastapi>=0.115.0",
     "uvicorn[standard]>=0.32.0",
-    "jinja2>=3.1.0",
     "sqlalchemy>=2.0.0",
     "aiosqlite>=0.20.0",
     "apscheduler>=3.10.0",
@@ -30,3 +29,6 @@ packages = ["src/tidesonar"]
 
 [dependency-groups]
 dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"frontend/SHADCN-LICENSE" = "tidesonar/static/ui/SHADCN-LICENSE"

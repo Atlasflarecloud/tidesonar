@@ -1,0 +1,3 @@
+src/tidesonar/static/ui/*.js -diff -text linguist-generated=true
+src/tidesonar/static/ui/*.css -diff -text linguist-generated=true
+src/tidesonar/static/ui/licenses.txt linguist-generated=true

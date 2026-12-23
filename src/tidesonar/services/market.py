@@ -158,6 +158,10 @@ async def inventory(db, app_id, days=0):
                 Market.checked,
                 Market.difficulty,
                 func.json_array_length(Market.apps).label("total"),
+                *(
+                    func.json_extract(Market.apps, f"$[{i}]").label(f"leader{i}")
+                    for i in range(5)
+                ),
             ).where(Market.platform == app.platform)
             data[model] = {(r.country, r.term): r for r in await db.execute(stmt)}
             continue
@@ -179,6 +183,9 @@ async def inventory(db, app_id, days=0):
                 source=pop.source if pop else None,
                 difficulty=market.difficulty if market else None,
                 total=market.total if market else None,
+                leaders=[json.loads(value) for value in market[-5:] if value]
+                if market
+                else [],
                 checked=market.checked if market else None,
                 **trend(history[k.id], days),
             )

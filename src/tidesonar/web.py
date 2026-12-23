@@ -1,4 +1,4 @@
-"""TideSonar Web Application - FastAPI + Jinja2."""
+"""TideSonar Web Application - FastAPI + React."""
 
 import asyncio
 import os
@@ -8,9 +8,8 @@ from typing import Annotated
 
 import httpx
 from fastapi import Depends, FastAPI, Request
-from fastapi.responses import HTMLResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -25,7 +24,6 @@ from .api import (
     research_router,
     verify_router,
 )
-from .core.storefronts import STORES, store_name
 from .models import App, Keyword, Ranking, get_db, init_db
 from .models.database import async_session_maker
 from .models.market import Schedule
@@ -59,7 +57,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="TideSonar Web",
     description="App Store 需求信号与竞品分析 / App Store Demand Signals & Competitor Analysis",
-    version="0.3.0",
+    version="0.4.0",
     lifespan=lifespan,
 )
 
@@ -67,10 +65,6 @@ app = FastAPI(
 static_path = Path(__file__).parent / "static"
 static_path.mkdir(parents=True, exist_ok=True)
 app.mount("/static", StaticFiles(directory=str(static_path)), name="static")
-
-# Setup templates
-templates_path = Path(__file__).parent / "templates"
-templates = Jinja2Templates(directory=str(templates_path))
 
 # Include API routers
 app.include_router(apps_router)
@@ -84,7 +78,6 @@ app.add_middleware(
     TrustedHostMiddleware,
     allowed_hosts=["127.0.0.1", "localhost", "[::1]", "testserver"],
 )
-templates.env.globals.update(stores=STORES, store_name=store_name)
 
 
 @app.middleware("http")
@@ -190,43 +183,16 @@ async def dashboard_data(db: Annotated[AsyncSession, Depends(get_db)]):
     }
 
 
-# Web Pages Routes
-@app.get("/", response_class=HTMLResponse)
-async def index(request: Request):
-    """Home page."""
-    return templates.TemplateResponse(request=request, name="index.html")
-
-
-@app.get("/apps", response_class=HTMLResponse)
-async def apps_page(request: Request):
-    """Apps list page."""
-    return templates.TemplateResponse(request=request, name="apps/list.html")
-
-
-@app.get("/apps/{app_id}", response_class=HTMLResponse)
-async def app_detail_page(request: Request, app_id: int):
-    """App detail page."""
-    return templates.TemplateResponse(
-        request=request, name="apps/detail.html", context={"app_id": app_id}
+@app.get("/", include_in_schema=False)
+@app.get("/apps", include_in_schema=False)
+@app.get("/apps/{app_id:int}", include_in_schema=False)
+@app.get("/probe", include_in_schema=False)
+@app.get("/verify", include_in_schema=False)
+@app.get("/tools", include_in_schema=False)
+async def workspace():
+    return FileResponse(
+        static_path / "ui" / "index.html", headers={"Cache-Control": "no-cache"}
     )
-
-
-@app.get("/probe", response_class=HTMLResponse)
-async def probe_page(request: Request):
-    """Probe page."""
-    return templates.TemplateResponse(request=request, name="probe.html")
-
-
-@app.get("/verify", response_class=HTMLResponse)
-async def verify_page(request: Request):
-    """Verify page."""
-    return templates.TemplateResponse(request=request, name="verify.html")
-
-
-@app.get("/tools", response_class=HTMLResponse)
-async def research_tools_page(request: Request):
-    """Cross-store ratings, competitor keywords and translation tools."""
-    return templates.TemplateResponse(request=request, name="tools.html")
 
 
 if __name__ == "__main__":

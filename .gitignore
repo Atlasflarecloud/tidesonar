@@ -12,3 +12,6 @@ wheels/
 .pytest_cache/
 .test-tmp/
 pytest-cache-files-*/
+
+frontend/node_modules/
+frontend/.vite/
